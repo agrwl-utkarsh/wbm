@@ -1,5 +1,5 @@
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useState } from 'react';
 import {
   ArrowRight,
@@ -14,6 +14,8 @@ import {
   Loader2,
   Download,
   Users,
+  LogIn,
+  Monitor,
 } from 'lucide-react';
 
 const DESKTOP_EXE_URL = import.meta.env.VITE_DESKTOP_EXE_URL?.trim();
@@ -181,18 +183,8 @@ export default function Landing() {
   const [activeTab, setActiveTab] = useState('campaigns');
   const [email, setEmail] = useState('');
 
-  const handleGetStarted = () => {
-    if (user) navigate('/dashboard');
-    else navigate('/register');
-  };
-
-  const handleDownload = () => {
-    if (DESKTOP_EXE_URL) {
-      window.open(DESKTOP_EXE_URL, '_blank', 'noopener,noreferrer');
-    }
-  };
-
-  const isDownloadAvailable = !!DESKTOP_EXE_URL;
+  const handleGetStarted = () => navigate('/register');
+  const handleLaunchWeb = () => navigate(user ? '/dashboard' : '/login');
 
   const handleEmailSubmit = (e) => {
     e.preventDefault();
@@ -212,13 +204,13 @@ export default function Landing() {
       <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-black/5">
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
           <div className="flex items-center justify-between h-16">
-            {/* Logo */}
-            <div className="flex items-center gap-2">
+            {/* Logo - links to home */}
+            <Link to="/" className="flex items-center gap-2" aria-label="WBM Home">
               <span className="w-8 h-8 rounded-xl bg-[#0A0A0A] flex items-center justify-center">
                 <Smartphone className="w-5 h-5 text-white" />
               </span>
               <span className="font-bold text-xl tracking-tight">WBM</span>
-            </div>
+            </Link>
 
             {/* Center: Floating pill nav */}
             <div className="hidden md:flex items-center gap-1 bg-white/80 backdrop-blur rounded-full border border-black/5 px-1 py-1">
@@ -233,14 +225,25 @@ export default function Landing() {
               ))}
             </div>
 
-            {/* Right: Get started only */}
-            <button
-              onClick={handleGetStarted}
-              className="hidden md:flex items-center gap-2 bg-[#0A0A0A] text-white font-semibold px-6 py-2.5 rounded-full hover:bg-gray-800 transition-colors"
-            >
-              Get started
-              <ArrowRight className="w-4 h-4" />
-            </button>
+            {/* Right: Launch Web + Get Started */}
+            <div className="hidden md:flex items-center gap-3">
+              {/* Launch Web - secondary outline */}
+              <Link
+                to={user ? '/dashboard' : '/login'}
+                className="flex items-center gap-2 bg-white text-gray-700 font-semibold px-5 py-2.5 rounded-full border border-black/10 hover:bg-gray-50 transition-colors"
+              >
+                <Monitor className="w-4 h-4" />
+                Launch Web
+              </Link>
+              {/* Get Started - solid black pill */}
+              <Link
+                to="/register"
+                className="flex items-center gap-2 bg-[#0A0A0A] text-white font-semibold px-6 py-2.5 rounded-full hover:bg-gray-800 transition-colors"
+              >
+                Get Started
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
         </nav>
       </header>
@@ -259,30 +262,31 @@ export default function Landing() {
                 Send personalized WhatsApp messages at scale. Local sessions. Zero data leaves your machine.
               </p>
 
-              {/* Email CTA Bar */}
-              <div className="mt-10 max-w-md mx-auto flex flex-col sm:flex-row gap-3">
-                <form onSubmit={handleEmailSubmit} className="flex-1 flex flex-col sm:flex-row gap-3">
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your work email"
-                    className="flex-1 px-5 py-3.5 bg-white border border-gray-200 rounded-full text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#10B981] focus:border-transparent transition-all"
-                    autoComplete="email"
-                  />
-                  <button
-                    type="submit"
-                    className="flex items-center gap-2 bg-[#0A0A0A] text-white font-semibold px-7 py-3.5 rounded-full hover:bg-gray-800 transition-colors whitespace-nowrap"
-                  >
-                    Get started
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </form>
+              {/* Email CTA Bar - 3 buttons */}
+              <div className="mt-10 max-w-3xl mx-auto flex flex-col sm:flex-row gap-3">
+                {/* Get Started - primary black pill */}
+                <Link
+                  to="/register"
+                  className="flex items-center gap-2 bg-[#0A0A0A] text-white font-semibold px-7 py-3.5 rounded-full hover:bg-gray-800 transition-colors whitespace-nowrap"
+                >
+                  Get Started
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                {/* Launch Web - secondary outline */}
+                <Link
+                  to={user ? '/dashboard' : '/login'}
+                  className="flex items-center gap-2 bg-white text-gray-700 font-semibold px-6 py-3.5 rounded-full border border-black/10 hover:bg-gray-50 transition-colors whitespace-nowrap"
+                >
+                  <LogIn className="w-4 h-4" />
+                  Launch Web
+                </Link>
+                {/* Download EXE - reads from env */}
                 {DESKTOP_EXE_URL ? (
                   <a
                     href={DESKTOP_EXE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
+                    download
                     className="flex items-center gap-2 bg-gray-100 text-gray-700 font-semibold px-6 py-3.5 rounded-full hover:bg-gray-200 transition-colors whitespace-nowrap"
                   >
                     <Download className="w-4 h-4" />
@@ -293,10 +297,10 @@ export default function Landing() {
                     type="button"
                     disabled
                     className="flex items-center gap-2 bg-gray-100 text-gray-400 font-semibold px-6 py-3.5 rounded-full whitespace-nowrap cursor-not-allowed"
-                    title="Desktop build coming soon"
+                    title="Desktop build coming soon — VITE_DESKTOP_EXE_URL not configured"
                   >
                     <Download className="w-4 h-4" />
-                    Desktop build coming soon
+                    Offline EXE (coming soon)
                   </button>
                 )}
               </div>
@@ -491,10 +495,13 @@ export default function Landing() {
             <p className="text-lg text-gray-600 max-w-2xl mx-auto mb-12">
               Create, launch, and track every WhatsApp broadcast from a single interface. No context switching.
             </p>
-            <button onClick={handleGetStarted} className="inline-flex items-center gap-2 bg-[#0A0A0A] text-white font-semibold px-8 py-3.5 rounded-full hover:bg-gray-800 transition-colors">
+            <Link
+              to="/register"
+              className="inline-flex items-center gap-2 bg-[#0A0A0A] text-white font-semibold px-8 py-3.5 rounded-full hover:bg-gray-800 transition-colors"
+            >
               Start your first campaign
               <ArrowRight className="w-5 h-5" />
-            </button>
+            </Link>
           </div>
         </section>
       </main>
