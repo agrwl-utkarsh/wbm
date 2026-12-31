@@ -1,5 +1,10 @@
-const API_BASE = '/api';
-const WS_BASE = '/ws';
+const rawApiUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const rawWsUrl = (import.meta.env.VITE_WS_URL || '').replace(/\/$/, '');
+
+const API_BASE = rawApiUrl ? `${rawApiUrl}/api` : '/api';
+const WS_BASE = rawWsUrl
+  ? `${rawWsUrl}/ws`
+  : `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}/ws`;
 
 function getToken() {
   return localStorage.getItem('wbm_token');
