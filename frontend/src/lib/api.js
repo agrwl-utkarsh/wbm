@@ -18,13 +18,34 @@ function clearToken() {
   localStorage.removeItem('wbm_token');
 }
 
+function formatError(err) {
+  if (Array.isArray(err)) {
+    return err.map(e => {
+      if (typeof e === 'string') return e;
+      if (e.msg) return `${e.loc?.join('.')}: ${e.msg}`;
+      return JSON.stringify(e);
+    }).join('; ');
+  }
+  if (typeof err === 'object' && err !== null) {
+    if (err.detail) return formatError(err.detail);
+    if (err.message) return err.message;
+    return JSON.stringify(err);
+  }
+  return String(err);
+}
+
 async function request(path, options = {}) {
   const token = getToken();
   const headers = {
-    'Content-Type': 'application/json',
     ...(token && { Authorization: `Bearer ${token}` }),
     ...options.headers,
   };
+
+  // Don't set Content-Type for FormData (browser sets it with boundary)
+  const isFormData = options.body instanceof FormData;
+  if (!isFormData && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
 
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
@@ -39,7 +60,7 @@ async function request(path, options = {}) {
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new Error(err.detail || 'Request failed');
+    throw new Error(formatError(err.detail));
   }
 
   if (res.status === 204) return null;
@@ -49,7 +70,16 @@ async function request(path, options = {}) {
 export const api = {
   auth: {
     register: (data) => request('/auth/register', { method: 'POST', body: JSON.stringify(data) }),
-    login: (data) => request('/auth/login', { method: 'POST', body: JSON.stringify(data) }),
+    login: (data) => {
+      const form = new URLSearchParams();
+      form.append('username', data.username);
+      form.append('password', data.password);
+      return request('/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: form.toString(),
+      });
+    },
     me: () => request('/auth/me'),
   },
   contacts: {
