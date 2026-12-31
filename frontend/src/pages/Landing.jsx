@@ -22,13 +22,6 @@ const navLinks = [
   { href: '#features', label: 'Product' },
   { href: '#how-it-works', label: 'How it works' },
   { href: '#campaigns', label: 'Campaigns' },
-  { href: '#pricing', label: 'Pricing' },
-];
-
-const metrics = [
-  { value: '10k+', label: 'Messages queued daily', icon: Zap },
-  { value: '98%', label: 'Delivery rate', icon: CheckCircle2 },
-  { value: '2min', label: 'Avg. setup time', icon: BarChart2 },
 ];
 
 const tabs = [
@@ -55,10 +48,10 @@ const tabs = [
                 </div>
                 <div>
                   <p className="font-medium text-gray-900">{c}</p>
-                  <p className="text-xs text-gray-500">{[1247, 892, 456, 234][i]} sent · {[2, 5, 1, 0][i]} failed</p>
+                  <p className="text-xs text-gray-500">Personalized messages sent</p>
                 </div>
               </div>
-              <span className="text-sm font-semibold text-gray-900">{['99.8%', '99.4%', '99.8%', '100%'][i]}</span>
+              <span className="text-sm font-semibold text-gray-900">Delivered</span>
             </div>
           ))}
         </div>
@@ -126,29 +119,17 @@ const tabs = [
       <div className="bg-white rounded-2xl border border-black/5 p-6 min-h-[280px] flex flex-col">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
             <span className="text-sm font-medium text-gray-900">LIVE</span>
           </div>
-          <div className="flex items-center gap-4 text-sm text-gray-500">
-            <span>▲ 12% vs last campaign</span>
+        </div>
+        <div className="space-y-3 mb-4">
+          <p className="text-sm text-gray-500">Real-time progress for every campaign</p>
+          <div className="h-32 bg-gray-50 rounded-xl flex items-end justify-around p-4">
+            {[45, 52, 38, 61, 55, 67, 59, 72, 68, 75, 81, 78].map((h, i) => (
+              <div key={i} className="w-full max-w-[24px] bg-[#10B981]/80 rounded-t transition-all hover:bg-[#10B981]" style={{ height: `${h}%` }} />
+            ))}
           </div>
-        </div>
-        <div className="grid grid-cols-3 gap-3 mb-4">
-          {[
-            { label: 'Sent', value: '8,234', color: 'text-green-600' },
-            { label: 'Pending', value: '1,766', color: 'text-blue-600' },
-            { label: 'Failed', value: '23', color: 'text-red-600' },
-          ].map((m) => (
-            <div key={m.label} className="p-4 bg-gray-50 rounded-xl">
-              <p className="text-xs text-gray-500 uppercase tracking-wider">{m.label}</p>
-              <p className={`text-2xl font-light ${m.color}`}>{m.value}</p>
-            </div>
-          ))}
-        </div>
-        <div className="h-32 bg-gray-50 rounded-xl flex items-end justify-around p-4">
-          {[45, 52, 38, 61, 55, 67, 59, 72, 68, 75, 81, 78].map((h, i) => (
-            <div key={i} className="w-full max-w-[24px] bg-green-500/80 rounded-t transition-all hover:bg-green-600" style={{ height: `${h}%` }} />
-          ))}
         </div>
       </div>
     ),
@@ -297,16 +278,27 @@ export default function Landing() {
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </form>
-                <button
-                  type="button"
-                  onClick={handleDownload}
-                  disabled={!isDownloadAvailable}
-                  className="flex items-center gap-2 bg-gray-100 text-gray-700 font-semibold px-6 py-3.5 rounded-full hover:bg-gray-200 transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
-                  title={isDownloadAvailable ? 'Download portable .exe' : 'Coming soon'}
-                >
-                  <Download className="w-4 h-4" />
-                  Download
-                </button>
+                {DESKTOP_EXE_URL ? (
+                  <a
+                    href={DESKTOP_EXE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 bg-gray-100 text-gray-700 font-semibold px-6 py-3.5 rounded-full hover:bg-gray-200 transition-colors whitespace-nowrap"
+                  >
+                    <Download className="w-4 h-4" />
+                    Download EXE
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="flex items-center gap-2 bg-gray-100 text-gray-400 font-semibold px-6 py-3.5 rounded-full whitespace-nowrap cursor-not-allowed"
+                    title="Desktop build coming soon"
+                  >
+                    <Download className="w-4 h-4" />
+                    Desktop build coming soon
+                  </button>
+                )}
               </div>
               <p className="mt-4 text-sm text-gray-500">No credit card · 14-day free trial · Cancel anytime</p>
             </div>
@@ -332,8 +324,7 @@ export default function Landing() {
                   <div className="mt-auto pt-6 border-t border-black/5">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-4xl font-light text-gray-900">10k+</p>
-                        <p className="text-gray-500">Messages queued daily</p>
+                        <p className="text-gray-500">Messages queued</p>
                       </div>
                       <ExternalLink className="w-6 h-6 text-gray-400 hover:text-gray-600" />
                     </div>
@@ -345,12 +336,12 @@ export default function Landing() {
               <article className="bg-gradient-to-br from-[#10B981] via-[#34D399] to-[#65E334] rounded-3xl p-8 relative overflow-hidden">
                 <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=%2260%22 height=%2260%22 viewBox=%220 0 60 60%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M30 0L60 30L30 60L0 30Z%22 fill=%22none%22 stroke=%22white%22 stroke-width=%220.5%22 opacity=%220.1%22/%3E%3C/svg%3E')] opacity-50" />
                 <div className="relative z-10 text-white">
-                  <span className="px-3 py-1 bg-white/20 text-xs font-medium rounded-full mb-4 inline-block backdrop-blur">Live Metrics</span>
-                  <p className="text-5xl font-light tracking-tight mb-2">98%</p>
-                  <p className="text-white/80 text-lg">Delivery rate</p>
+                  <span className="px-3 py-1 bg-white/20 text-xs font-medium rounded-full mb-4 inline-block backdrop-blur">Delivery tracking</span>
+                  <p className="text-5xl font-light tracking-tight mb-2">Track every send</p>
+                  <p className="text-white/80 text-lg">See sent, pending, failed in real time</p>
                   <div className="mt-8 flex items-center gap-4 text-white/70 text-sm">
-                    <span>▲ 2.1% vs last month</span>
-                    <span className="px-2 py-0.5 bg-white/20 rounded-full">Updated 2m ago</span>
+                    <span>Real-time updates</span>
+                    <span className="px-2 py-0.5 bg-white/20 rounded-full">Live</span>
                   </div>
                 </div>
               </article>
@@ -359,12 +350,11 @@ export default function Landing() {
               <article className="bg-white rounded-3xl border border-black/5 p-6">
                 <div className="flex items-center justify-between mb-4">
                   <span className="px-3 py-1 bg-[#10B981]/10 text-[#10B981] text-xs font-medium rounded-full">LIVE</span>
-                  <span className="text-xs text-gray-500">Updated 30s ago</span>
                 </div>
                 <h3 className="font-semibold text-gray-900 mb-4">Activity Feed</h3>
                 <div className="space-y-3">
                   {[
-                    { action: 'Message sent', contact: 'Sarah Chen', time: '2s ago', status: 'success' },
+                    { action: 'Message sent', contact: 'Sarah Chen', time: 'Just now', status: 'success' },
                     { action: 'Message sent', contact: 'Marcus J.', time: '5s ago', status: 'success' },
                     { action: 'Failed', contact: 'Emily R.', time: '12s ago', status: 'failed', reason: 'Invalid number' },
                     { action: 'Message sent', contact: 'James P.', time: '18s ago', status: 'success' },
@@ -385,42 +375,19 @@ export default function Landing() {
               {/* Card 4: Metric */}
               <article className="bg-white rounded-3xl border border-black/5 p-6 flex flex-col justify-between">
                 <div>
-                  <span className="px-3 py-1 bg-[#10B981]/10 text-[#10B981] text-xs font-medium rounded-full mb-4 inline-block">Benchmark</span>
-                  <p className="text-4xl font-light text-gray-900">2 min</p>
-                  <p className="text-gray-500">Average setup time</p>
+                  <span className="px-3 py-1 bg-[#10B981]/10 text-[#10B981] text-xs font-medium rounded-full mb-4 inline-block">Setup time</span>
+                  <p className="text-4xl font-light text-gray-900">Minutes, not hours</p>
+                  <p className="text-gray-500">Drop CSV, write template, send</p>
                 </div>
                 <div className="pt-4 border-t border-black/5">
-                  <p className="text-sm text-gray-500">Faster than 94% of teams</p>
+                  <p className="text-sm text-gray-500">No complex configuration needed</p>
                 </div>
               </article>
             </div>
           </div>
         </section>
 
-        {/* METRICS ROW - 3 columns */}
-        <section className="py-20 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto">
-            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-6">
-              {metrics.map((metric, i) => (
-                <article key={i} className="bg-white rounded-2xl border border-black/5 p-6 hover:border-[#10B981] transition-colors">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-11 h-11 rounded-xl bg-[#10B981]/10 flex items-center justify-center">
-                      <metric.icon className="w-6 h-6 text-[#10B981]" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500 uppercase tracking-wider">KPI</p>
-                      <p className="text-xs text-gray-400">Last 30 days</p>
-                    </div>
-                  </div>
-                  <p className="text-4xl font-light text-gray-900 tracking-tight">{metric.value}</p>
-                  <p className="text-gray-500 mt-1">{metric.label}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* TABBED FEATURE SHOWCASE */}
+        {/* FEATURES SECTION */}
         <section id="features" className="py-24 px-4 sm:px-6 lg:px-8 bg-white">
           <div className="max-w-7xl mx-auto">
             <div className="text-center max-w-3xl mx-auto mb-16">
@@ -528,47 +495,6 @@ export default function Landing() {
               Start your first campaign
               <ArrowRight className="w-5 h-5" />
             </button>
-          </div>
-        </section>
-
-        {/* PRICING SECTION */}
-        <section id="pricing" className="py-24 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto text-center">
-            <span className="px-3 py-1 bg-[#10B981]/10 text-[#10B981] text-xs font-medium rounded-full mb-4 inline-block">Pricing</span>
-            <h2 className="text-4xl sm:text-5xl font-bold tracking-tight leading-tight mb-6">
-              <span className="block text-gray-950">Simple, transparent.</span>
-              <span className="block text-gray-500 font-normal mt-2">No per-message fees.</span>
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              {[
-                { name: 'Starter', price: 'Free', features: ['Up to 1,000 messages/mo', 'CSV import', 'Live logs', 'CSV export'], cta: 'Start free' },
-                { name: 'Pro', price: '$29/mo', features: ['Up to 50,000 messages/mo', 'Webhooks', 'A/B testing', 'Priority support', 'Everything in Starter'], cta: 'Get Pro', highlight: true },
-                { name: 'Team', price: '$99/mo', features: ['Unlimited messages', 'SSO', 'Audit logs', 'Dedicated support', 'Everything in Pro'], cta: 'Contact sales' },
-              ].map((plan, i) => (
-                <article
-                  key={i}
-                  className={`rounded-2xl p-8 ${plan.highlight ? 'bg-[#0A0A0A] text-white' : 'bg-white border border-black/5'}`}
-                >
-                  <p className={`text-sm font-medium mb-1 ${plan.highlight ? 'text-[#65E334]' : 'text-gray-500'}`}>{plan.name}</p>
-                  <p className={`text-5xl font-light tracking-tight mb-2 ${plan.highlight ? 'text-white' : 'text-gray-900'}`}>{plan.price}</p>
-                  <ul className="space-y-3 mb-8">
-                    {plan.features.map((f, j) => (
-                      <li key={j} className={`flex items-center gap-2 text-sm ${plan.highlight ? 'text-gray-300' : 'text-gray-600'}`}>
-                        <CheckCircle2 className={`w-4 h-4 flex-shrink-0 ${plan.highlight ? 'text-[#65E334]' : 'text-[#10B981]'}`} />
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                  <button className={`w-full py-3 rounded-full font-semibold transition-colors ${
-                    plan.highlight
-                      ? 'bg-white text-[#0A0A0A] hover:bg-gray-100'
-                      : 'bg-[#0A0A0A] text-white hover:bg-gray-800'
-                  }`}>
-                    {plan.cta}
-                  </button>
-                </article>
-              ))}
-            </div>
           </div>
         </section>
       </main>
