@@ -13,6 +13,7 @@ import {
   ChevronRight,
   Loader2,
   Download,
+  Users,
 } from 'lucide-react';
 
 const DESKTOP_EXE_URL = import.meta.env.VITE_DESKTOP_EXE_URL?.trim();
@@ -28,7 +29,6 @@ const metrics = [
   { value: '10k+', label: 'Messages queued daily', icon: Zap },
   { value: '98%', label: 'Delivery rate', icon: CheckCircle2 },
   { value: '2min', label: 'Avg. setup time', icon: BarChart2 },
-  { value: '0%', label: 'Data leaked', icon: Shield },
 ];
 
 const tabs = [
@@ -182,14 +182,14 @@ const steps = [
 function TabIcon({ icon, dark }) {
   if (!icon) return null;
   const Icon = icon;
-  return <Icon className={`w-7 h-7 ${dark ? 'text-white' : 'text-green-600'}`} />;
+  return <Icon className={`w-7 h-7 ${dark ? 'text-white' : 'text-[#10B981]'}`} />;
 }
 
 function StepIcon({ icon, dark }) {
   const Icon = icon;
   return (
-    <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-6 ${dark ? 'bg-white/10' : 'bg-green-50'}`}>
-      <Icon className={`w-6 h-6 ${dark ? 'text-white' : 'text-green-600'}`} />
+    <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-6 ${dark ? 'bg-white/10' : 'bg-[#10B981]/10'}`}>
+      <Icon className={`w-6 h-6 ${dark ? 'text-white' : 'text-[#10B981]'}`} />
     </div>
   );
 }
@@ -224,7 +224,7 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-[#F4F5F6] text-gray-900 antialiased">
-      {/* Subtle grid texture */}
+      {/* Subtle grid texture behind hero only */}
       <div className="fixed inset-0 -z-10 bg-[url('data:image/svg+xml,%3Csvg width=%2240%22 height=%2240%22 viewBox=%220 0 40 40%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M0 20L40 20M20 0L20 40%22 stroke=%22%23000%22 stroke-width=%220.2%22 opacity=%220.03%22/%3E%3C/svg%3E')] opacity-50" />
 
       {/* Navigation */}
@@ -233,7 +233,7 @@ export default function Landing() {
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
             <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-xl bg-black flex items-center justify-center">
+              <span className="w-8 h-8 rounded-xl bg-[#0A0A0A] flex items-center justify-center">
                 <Smartphone className="w-5 h-5 text-white" />
               </span>
               <span className="font-bold text-xl tracking-tight">WBM</span>
@@ -252,25 +252,14 @@ export default function Landing() {
               ))}
             </div>
 
-            {/* Right: Download + Get started */}
-            <div className="hidden md:flex items-center gap-2">
-              <button
-                onClick={handleDownload}
-                disabled={!isDownloadAvailable}
-                className="flex items-center gap-2 bg-gray-100 text-gray-700 font-semibold px-4 py-2.5 rounded-full hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                title={isDownloadAvailable ? 'Download portable .exe' : 'Coming soon'}
-              >
-                <Download className="w-4 h-4" />
-                Download
-              </button>
-              <button
-                onClick={handleGetStarted}
-                className="flex items-center gap-2 bg-black text-white font-semibold px-6 py-2.5 rounded-full hover:bg-gray-800 transition-colors"
-              >
-                Get started
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+            {/* Right: Get started only */}
+            <button
+              onClick={handleGetStarted}
+              className="hidden md:flex items-center gap-2 bg-[#0A0A0A] text-white font-semibold px-6 py-2.5 rounded-full hover:bg-gray-800 transition-colors"
+            >
+              Get started
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
         </nav>
       </header>
@@ -297,12 +286,12 @@ export default function Landing() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter your work email"
-                    className="flex-1 px-5 py-3.5 bg-white border border-gray-200 rounded-full text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all"
+                    className="flex-1 px-5 py-3.5 bg-white border border-gray-200 rounded-full text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#10B981] focus:border-transparent transition-all"
                     autoComplete="email"
                   />
                   <button
                     type="submit"
-                    className="flex items-center gap-2 bg-black text-white font-semibold px-7 py-3.5 rounded-full hover:bg-gray-800 transition-colors whitespace-nowrap"
+                    className="flex items-center gap-2 bg-[#0A0A0A] text-white font-semibold px-7 py-3.5 rounded-full hover:bg-gray-800 transition-colors whitespace-nowrap"
                   >
                     Get started
                     <ArrowRight className="w-4 h-4" />
@@ -324,12 +313,12 @@ export default function Landing() {
 
             {/* BENTO GRID */}
             <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-4 max-w-7xl mx-auto mt-16">
-              {/* Card 1: Integration */}
+              {/* Card 1: Integration - spans 2 cols, 2 rows */}
               <article className="lg:col-span-2 lg:row-span-2 bg-white rounded-3xl border border-black/5 p-8 relative overflow-hidden group">
-                <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 to-lime-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="absolute inset-0 bg-gradient-to-br from-[#10B981]/5 to-[#65E334]/5 opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div className="relative z-10 flex flex-col h-full">
                   <div className="flex items-center gap-2 mb-4">
-                    <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">Integrations</span>
+                    <span className="px-3 py-1 bg-[#10B981]/10 text-[#10B981] text-xs font-medium rounded-full">Integrations</span>
                     <span className="px-3 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full">Live</span>
                   </div>
                   <h3 className="text-2xl font-bold tracking-tight mb-6">Everything connected. Nothing complicated.</h3>
@@ -352,8 +341,8 @@ export default function Landing() {
                 </div>
               </article>
 
-              {/* Card 2: Stat - Gradient */}
-              <article className="bg-gradient-to-br from-green-600 via-emerald-500 to-lime-500 rounded-3xl p-8 relative overflow-hidden">
+              {/* Card 2: Stat - Gradient (emerald to lime) */}
+              <article className="bg-gradient-to-br from-[#10B981] via-[#34D399] to-[#65E334] rounded-3xl p-8 relative overflow-hidden">
                 <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=%2260%22 height=%2260%22 viewBox=%220 0 60 60%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cpath d=%22M30 0L60 30L30 60L0 30Z%22 fill=%22none%22 stroke=%22white%22 stroke-width=%220.5%22 opacity=%220.1%22/%3E%3C/svg%3E')] opacity-50" />
                 <div className="relative z-10 text-white">
                   <span className="px-3 py-1 bg-white/20 text-xs font-medium rounded-full mb-4 inline-block backdrop-blur">Live Metrics</span>
@@ -369,7 +358,7 @@ export default function Landing() {
               {/* Card 3: Activity Feed */}
               <article className="bg-white rounded-3xl border border-black/5 p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">LIVE</span>
+                  <span className="px-3 py-1 bg-[#10B981]/10 text-[#10B981] text-xs font-medium rounded-full">LIVE</span>
                   <span className="text-xs text-gray-500">Updated 30s ago</span>
                 </div>
                 <h3 className="font-semibold text-gray-900 mb-4">Activity Feed</h3>
@@ -382,7 +371,7 @@ export default function Landing() {
                     { action: 'Campaign paused', contact: 'Summer Sale 2024', time: '1m ago', status: 'warning' },
                   ].map((item, i) => (
                     <div key={i} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl border border-black/5">
-                      <div className={`w-2 h-2 rounded-full ${item.status === 'success' ? 'bg-green-500' : item.status === 'failed' ? 'bg-red-500' : 'bg-amber-500'}`} />
+                      <div className={`w-2 h-2 rounded-full ${item.status === 'success' ? 'bg-[#10B981]' : item.status === 'failed' ? 'bg-red-500' : 'bg-amber-500'}`} />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-gray-900 truncate">{item.action} · {item.contact}</p>
                         <p className="text-xs text-gray-500">{item.reason || ''}</p>
@@ -396,7 +385,7 @@ export default function Landing() {
               {/* Card 4: Metric */}
               <article className="bg-white rounded-3xl border border-black/5 p-6 flex flex-col justify-between">
                 <div>
-                  <span className="px-3 py-1 bg-purple-100 text-purple-700 text-xs font-medium rounded-full mb-4 inline-block">Benchmark</span>
+                  <span className="px-3 py-1 bg-[#10B981]/10 text-[#10B981] text-xs font-medium rounded-full mb-4 inline-block">Benchmark</span>
                   <p className="text-4xl font-light text-gray-900">2 min</p>
                   <p className="text-gray-500">Average setup time</p>
                 </div>
@@ -408,15 +397,15 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* METRICS ROW */}
+        {/* METRICS ROW - 3 columns */}
         <section className="py-20 px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-6">
               {metrics.map((metric, i) => (
-                <article key={i} className="bg-white rounded-2xl border border-black/5 p-6 hover:border-green-200 transition-colors">
+                <article key={i} className="bg-white rounded-2xl border border-black/5 p-6 hover:border-[#10B981] transition-colors">
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="w-11 h-11 rounded-xl bg-green-50 flex items-center justify-center">
-                      <metric.icon className="w-6 h-6 text-green-600" />
+                    <div className="w-11 h-11 rounded-xl bg-[#10B981]/10 flex items-center justify-center">
+                      <metric.icon className="w-6 h-6 text-[#10B981]" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-500 uppercase tracking-wider">KPI</p>
@@ -435,24 +424,24 @@ export default function Landing() {
         <section id="features" className="py-24 px-4 sm:px-6 lg:px-8 bg-white">
           <div className="max-w-7xl mx-auto">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full mb-4 inline-block">Features</span>
+              <span className="px-3 py-1 bg-[#10B981]/10 text-[#10B981] text-xs font-medium rounded-full mb-4 inline-block">Features</span>
               <h2 className="text-4xl sm:text-5xl font-bold tracking-tight leading-tight">
                 <span className="block text-gray-950">Built for teams</span>
                 <span className="block text-gray-500 font-normal mt-2">who move fast</span>
               </h2>
             </div>
 
-            {/* Tab Switcher */}
-            <div className="flex justify-center gap-1 bg-gray-100 rounded-xl p-1 w-fit mx-auto mb-12">
-              {tabs.map((tab) => (
+            {/* Tab Switcher with underline indicator */}
+            <div className="relative flex justify-center gap-1 w-fit mx-auto mb-12">
+              <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-[#10B981] transition-all duration-300" style={{
+                left: `${tabs.findIndex(t => t.id === activeTab) * 100 + 50}%`,
+                width: `${100 / tabs.length}%`
+              }} />
+              {tabs.map((tab, index) => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-6 py-2.5 text-sm font-medium rounded-lg transition-all ${
-                    activeTab === tab.id
-                      ? 'bg-white text-gray-900 shadow-sm'
-                      : 'text-gray-500 hover:text-gray-700'
-                  }`}
+                  className={`relative px-6 py-2.5 text-sm font-medium transition-all z-10 ${activeTab === tab.id ? 'text-gray-900' : 'text-gray-500 hover:text-gray-700'}`}
                 >
                   {tab.label}
                 </button>
@@ -464,7 +453,7 @@ export default function Landing() {
               {/* Left: Copy */}
               <div className="space-y-6">
                 <div className="flex items-center gap-3">
-                  <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">
+                  <span className="px-3 py-1 bg-[#10B981]/10 text-[#10B981] text-xs font-medium rounded-full">
                     {activeTabData.badge}
                   </span>
                 </div>
@@ -496,7 +485,7 @@ export default function Landing() {
         <section id="how-it-works" className="py-24 px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full mb-4 inline-block">Get started</span>
+              <span className="px-3 py-1 bg-[#10B981]/10 text-[#10B981] text-xs font-medium rounded-full mb-4 inline-block">Get started</span>
               <h2 className="text-4xl sm:text-5xl font-bold tracking-tight leading-tight">
                 <span className="block text-gray-950">Live in minutes,</span>
                 <span className="block text-gray-500 font-normal mt-2">not days</span>
@@ -527,7 +516,7 @@ export default function Landing() {
         {/* CAMPAIGNS SECTION */}
         <section id="campaigns" className="py-24 px-4 sm:px-6 lg:px-8 bg-white">
           <div className="max-w-7xl mx-auto text-center">
-            <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full mb-4 inline-block">Campaigns</span>
+            <span className="px-3 py-1 bg-[#10B981]/10 text-[#10B981] text-xs font-medium rounded-full mb-4 inline-block">Campaigns</span>
             <h2 className="text-4xl sm:text-5xl font-bold tracking-tight leading-tight mb-6">
               <span className="block text-gray-950">Your campaigns.</span>
               <span className="block text-gray-500 font-normal mt-2">One dashboard.</span>
@@ -535,7 +524,7 @@ export default function Landing() {
             <p className="text-lg text-gray-600 max-w-2xl mx-auto mb-12">
               Create, launch, and track every WhatsApp broadcast from a single interface. No context switching.
             </p>
-            <button onClick={handleGetStarted} className="inline-flex items-center gap-2 bg-black text-white font-semibold px-8 py-3.5 rounded-full hover:bg-gray-800 transition-colors">
+            <button onClick={handleGetStarted} className="inline-flex items-center gap-2 bg-[#0A0A0A] text-white font-semibold px-8 py-3.5 rounded-full hover:bg-gray-800 transition-colors">
               Start your first campaign
               <ArrowRight className="w-5 h-5" />
             </button>
@@ -545,7 +534,7 @@ export default function Landing() {
         {/* PRICING SECTION */}
         <section id="pricing" className="py-24 px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto text-center">
-            <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full mb-4 inline-block">Pricing</span>
+            <span className="px-3 py-1 bg-[#10B981]/10 text-[#10B981] text-xs font-medium rounded-full mb-4 inline-block">Pricing</span>
             <h2 className="text-4xl sm:text-5xl font-bold tracking-tight leading-tight mb-6">
               <span className="block text-gray-950">Simple, transparent.</span>
               <span className="block text-gray-500 font-normal mt-2">No per-message fees.</span>
@@ -558,22 +547,22 @@ export default function Landing() {
               ].map((plan, i) => (
                 <article
                   key={i}
-                  className={`rounded-2xl p-8 ${plan.highlight ? 'bg-black text-white' : 'bg-white border border-black/5'}`}
+                  className={`rounded-2xl p-8 ${plan.highlight ? 'bg-[#0A0A0A] text-white' : 'bg-white border border-black/5'}`}
                 >
-                  <p className={`text-sm font-medium mb-1 ${plan.highlight ? 'text-green-400' : 'text-gray-500'}`}>{plan.name}</p>
+                  <p className={`text-sm font-medium mb-1 ${plan.highlight ? 'text-[#65E334]' : 'text-gray-500'}`}>{plan.name}</p>
                   <p className={`text-5xl font-light tracking-tight mb-2 ${plan.highlight ? 'text-white' : 'text-gray-900'}`}>{plan.price}</p>
                   <ul className="space-y-3 mb-8">
                     {plan.features.map((f, j) => (
                       <li key={j} className={`flex items-center gap-2 text-sm ${plan.highlight ? 'text-gray-300' : 'text-gray-600'}`}>
-                        <CheckCircle2 className={`w-4 h-4 flex-shrink-0 ${plan.highlight ? 'text-green-400' : 'text-green-600'}`} />
+                        <CheckCircle2 className={`w-4 h-4 flex-shrink-0 ${plan.highlight ? 'text-[#65E334]' : 'text-[#10B981]'}`} />
                         {f}
                       </li>
                     ))}
                   </ul>
                   <button className={`w-full py-3 rounded-full font-semibold transition-colors ${
                     plan.highlight
-                      ? 'bg-white text-black hover:bg-gray-100'
-                      : 'bg-black text-white hover:bg-gray-800'
+                      ? 'bg-white text-[#0A0A0A] hover:bg-gray-100'
+                      : 'bg-[#0A0A0A] text-white hover:bg-gray-800'
                   }`}>
                     {plan.cta}
                   </button>
@@ -586,9 +575,9 @@ export default function Landing() {
 
       {/* FOOTER */}
       <footer className="relative bg-gray-950 text-white">
-        {/* Gradient strip */}
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-r from-green-600 via-emerald-500 to-lime-500 opacity-20" />
-        {/* Giant WBM wordmark */}
+        {/* Soft lime-to-emerald gradient strip */}
+        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-r from-[#65E334]/30 via-[#10B981]/20 to-[#059669]/30" />
+        {/* Giant translucent WBM wordmark */}
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 -translate-y-1/2 text-8xl lg:text-12xl font-black text-white/5 tracking-tight pointer-events-none">
           WBM
         </div>
