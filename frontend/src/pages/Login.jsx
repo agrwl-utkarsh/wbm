@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Smartphone, Eye, EyeOff, Loader2 } from 'lucide-react';
 
@@ -16,6 +16,8 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const { login, register } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirect = searchParams.get('redirect') || '/dashboard';
 
   const validate = () => {
     const newErrors = {};
@@ -41,7 +43,7 @@ export default function Login() {
       } else {
         await login(form.email, form.password);
       }
-      navigate('/dashboard');
+      navigate(redirect);
     } catch (err) {
       setErrors({ submit: err.message });
     } finally {
