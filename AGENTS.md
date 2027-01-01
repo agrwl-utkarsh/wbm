@@ -14,6 +14,11 @@
 - Scheduling: Immediate start only in v1 (keep schema open for `scheduled_at`).
 - Deploy target: Docker Compose locally; Vercel (frontend) + Render/VPS (backend) later.
 
+## Verification Rule
+- Before finishing any frontend edit, run `npm run build` inside `frontend/` (and fix any missing imports, undefined variables, or build errors it reports) before summarizing your changes.
+- Never modify `frontend/src/lib/api.js` or backend files unless explicitly requested.
+- Do not add pricing plans, fabricated metrics, percentages, or unapproved sections.
+
 ## End-of-Phase Report (Mandatory)
 After completing any phase or task, output a concise plain-text report:
 - Files created/modified (1 line each: path — key exports/models/routes)

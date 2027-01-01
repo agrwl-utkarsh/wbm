@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Smartphone, Eye, EyeOff, Loader2, Mail, Lock, User, ArrowRight } from 'lucide-react';
+import { Smartphone, Eye, EyeOff, Loader2, Mail, Lock, User, ArrowRight, Check } from 'lucide-react';
+
+const features = [
+  { icon: Smartphone, text: 'WhatsApp Web connection — local session, no cloud' },
+  { icon: User, text: 'Contact management — CSV import with smart dedupe' },
+  { icon: ArrowRight, text: 'Campaign sending — real-time progress, CSV export' },
+];
 
 export default function Login() {
   const [isRegister, setIsRegister] = useState(false);
@@ -58,16 +64,16 @@ export default function Login() {
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
-  const inputClassName = 'w-full px-4 py-3 rounded-xl bg-[#F9FAFB] border border-black/10 text-[#111111] placeholder-[#9CA3AF] focus:outline-none focus:border-[#10B981] focus:ring-2 focus:ring-[#10B981]/20 transition-all duration-200';
+  const inputClassName = 'w-full px-4 py-3 rounded-xl bg-[#F9FAFB] border border-black/[0.08] text-[#111111] placeholder-[#9CA3AF] focus:outline-none focus:border-[#10B981] focus:ring-2 focus:ring-[#10B981]/20 transition-all duration-200';
 
   return (
     <div className="min-h-screen bg-[#F4F5F6]">
-      {/* Subtle top bar with logo */}
-      <header className="border-b border-black/5 bg-white/80 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+      {/* Minimal top bar */}
+      <header className="border-b border-black/[0.06] bg-white/80 backdrop-blur-sm">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-14">
             <Link to="/" className="flex items-center gap-2" aria-label="WBM Home">
-              <span className="w-8 h-8 rounded-xl bg-[#0A0A0A] flex items-center justify-center">
+              <span className="w-7 h-7 rounded-xl bg-[#0A0A0A] flex items-center justify-center">
                 <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
                   <path d="M12 18h.01"></path>
@@ -80,47 +86,91 @@ export default function Login() {
       </header>
 
       <main className="flex-1 flex items-center justify-center py-12 sm:py-20 px-4">
-        <div className="w-full max-w-md">
-          <div className="bg-white rounded-3xl border border-black/5 p-8 sm:p-10">
-            <div className="text-center mb-10">
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#0A0A0A] mx-auto mb-6">
-                <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-                  <path d="M12 18h.01"></path>
-                </svg>
-              </div>
-              <h1 className="text-3xl font-bold tracking-tight text-[#111111]">
-                {isRegister ? 'Create your account' : 'Welcome back'}
-              </h1>
-              <p className="text-[#6B7280] mt-2 text-lg">
-                {isRegister ? 'Start sending personalized WhatsApp messages at scale' : 'Sign in to your WBM workspace'}
-              </p>
-            </div>
+        <div className="w-full max-w-4xl lg:grid lg:grid-cols-2 gap-8">
+          {/* Left Panel - Dark Panel (Desktop only) */}
+          <aside className="hidden lg:block relative">
+            <div className="bg-[#0D0D0D] text-white rounded-3xl p-10 flex flex-col justify-between h-full min-h-[500px] overflow-hidden">
+              {/* Accent glow */}
+              <div className="absolute inset-0 bg-gradient-to-br from-[#10B981]/5 to-[#65E334]/5 pointer-events-none" />
+              
+              <div className="relative z-10 flex flex-col h-full">
+                {/* Logo */}
+                <div className="flex items-center gap-3 mb-12">
+                  <span className="w-10 h-10 rounded-xl bg-white flex items-center justify-center">
+                    <svg className="w-6 h-6 text-[#0D0D0D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                      <path d="M12 18h.01"></path>
+                    </svg>
+                  </span>
+                  <span className="font-bold text-2xl tracking-tight">WBM</span>
+                </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
-              {isRegister && (
-                <div>
-                  <label className="block text-sm font-medium text-[#111111] mb-2">Full Name</label>
-                  <div className="relative">
+                {/* Two-tone headline */}
+                <div className="mb-12">
+                  <h2 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-white">
+                    Broadcasts that deliver.
+                  </h2>
+                  <p className="text-[#9CA3AF] font-normal mt-3 text-lg leading-relaxed">
+                    Conversations when needed.
+                  </p>
+                </div>
+
+                {/* Feature rows */}
+                <div className="space-y-5 flex-1">
+                  {features.map((feature, i) => (
+                    <div key={i} className="flex items-start gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 hover:border-white/20 transition-all">
+                      <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0">
+                        <feature.icon className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <p className="text-white font-medium text-sm">{feature.text}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Accent corner */}
+                <div className="absolute bottom-0 right-0 w-48 h-48 bg-gradient-to-tl from-[#10B981]/20 to-transparent rounded-bl-3xl pointer-events-none" />
+              </div>
+            </div>
+          </aside>
+
+          {/* Right Panel - Form */}
+          <div className="relative w-full">
+            <div className="bg-white rounded-3xl border border-black/[0.06] p-8 sm:p-10">
+              <div className="text-center mb-10">
+                <h1 className="text-3xl font-bold tracking-tight text-[#111111]">
+                  {isRegister ? 'Create your account' : 'Welcome back'}
+                </h1>
+                <p className="text-[#6B7280] mt-3 text-lg">
+                  {isRegister ? 'Start sending personalized WhatsApp messages at scale' : 'Sign in to your WBM workspace'}
+                </p>
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-5">
+                {isRegister && (
+                  <div>
+                    <label className="block text-sm font-medium text-[#111111] mb-2">Full Name</label>
+                    <div className="relative">
+                      <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#9CA3AF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                      </svg>
+                      <input
+                        type="text"
+                        name="fullName"
+                        value={form.fullName}
+                        onChange={handleChange}
+                        className={`w-full px-4 py-3 rounded-xl bg-[#F9FAFB] border border-black/[0.08] text-[#111111] placeholder-[#9CA3AF] focus:outline-none focus:border-[#10B981] focus:ring-2 focus:ring-[#10B981]/20 transition-all duration-200 pl-10`}
+                        placeholder="John Doe"
+                        autoComplete="name"
+                      />
                     <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#9CA3AF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                       <circle cx="12" cy="7" r="4"></circle>
                     </svg>
-                    <input
-                      type="text"
-                      name="fullName"
-                      value={form.fullName}
-                      onChange={handleChange}
-                      className={`${inputClassName} pl-10`}
-                      placeholder="John Doe"
-                      autoComplete="name"
-                    />
-                    <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#9CA3AF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                      <circle cx="12" cy="7" r="4"></circle>
-                    </svg>
+                    {errors.fullName && <p className="mt-1.5 text-sm text-rose-600">{errors.fullName}</p>}
                   </div>
-                  {errors.fullName && <p className="mt-1.5 text-sm text-rose-600">{errors.fullName}</p>}
                 </div>
               )}
 
@@ -136,7 +186,7 @@ export default function Login() {
                     name="email"
                     value={form.email}
                     onChange={handleChange}
-                    className={`${inputClassName} pl-10`}
+                    className="w-full px-4 py-3 rounded-xl bg-[#F9FAFB] border border-black/[0.08] text-[#111111] placeholder-[#9CA3AF] focus:outline-none focus:border-[#10B981] focus:ring-2 focus:ring-[#10B981]/20 transition-all duration-200 pl-10"
                     placeholder="you@example.com"
                     autoComplete="email"
                   />
@@ -156,7 +206,7 @@ export default function Login() {
                     name="password"
                     value={form.password}
                     onChange={handleChange}
-                    className={`${inputClassName} pl-10 pr-12`}
+                    className="w-full px-4 py-3 rounded-xl bg-[#F9FAFB] border border-black/[0.08] text-[#111111] placeholder-[#9CA3AF] focus:outline-none focus:border-[#10B981] focus:ring-2 focus:ring-[#10B981]/20 transition-all duration-200 pl-10 pr-12"
                     placeholder="••••••••"
                     autoComplete={isRegister ? 'new-password' : 'current-password'}
                   />
@@ -195,7 +245,7 @@ export default function Login() {
                       name="confirmPassword"
                       value={form.confirmPassword}
                       onChange={handleChange}
-                      className={`${inputClassName} pl-10 pr-12`}
+                      className="w-full px-4 py-3 rounded-xl bg-[#F9FAFB] border border-black/[0.08] text-[#111111] placeholder-[#9CA3AF] focus:outline-none focus:border-[#10B981] focus:ring-2 focus:ring-[#10B981]/20 transition-all duration-200 pl-10 pr-12"
                       placeholder="••••••••"
                       autoComplete="new-password"
                     />
@@ -264,14 +314,15 @@ export default function Login() {
                 {isRegister ? 'Sign In' : 'Create Account'}
               </button>
             </p>
-          </div>
 
-          <p className="mt-8 text-center text-xs text-[#9CA3AF]">
-            By continuing, you agree to our{' '}
-            <a href="#" className="underline hover:text-[#111111]">Terms of Service</a>{' '}
-            and{' '}
-            <a href="#" className="underline hover:text-[#111111]">Privacy Policy</a>
-          </p>
+            <p className="mt-8 text-center text-xs text-[#9CA3AF]">
+              By continuing, you agree to our{' '}
+              <a href="#" className="underline hover:text-[#111111]">Terms of Service</a>{' '}
+              and{' '}
+              <a href="#" className="underline hover:text-[#111111]">Privacy Policy</a>
+            </p>
+          </div>
+        </div>
         </div>
       </main>
     </div>

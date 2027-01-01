@@ -88,10 +88,10 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen bg-[#F4F5F6]">
-      {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-sm border-b border-black/5">
-        <nav className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
-          <div className="flex items-center justify-between h-16">
+      {/* Top Floating Navigation Bar */}
+      <header className="sticky top-4 z-50 mx-4 sm:mx-6 lg:mx-8 mt-4">
+        <nav className="bg-white/90 backdrop-blur-md border border-black/[0.06] rounded-full px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]" aria-label="Main navigation">
+          <div className="flex items-center justify-between h-14 max-w-6xl mx-auto px-4 sm:px-6">
             {/* Left: Logo + Connection Status */}
             <div className="flex items-center gap-4">
               <Link to="/" className="flex items-center gap-2" aria-label="WBM Home">
@@ -105,15 +105,15 @@ export default function Layout() {
               </Link>
 
               {/* Connection Status Pill */}
-              <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-white border border-black/5 rounded-full">
-                <StatusIcon status="disconnected" />
-                <span className="text-xs font-medium text-[#6B7280] capitalize">Disconnected</span>
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-white border border-black/[0.06] rounded-full">
+                <StatusIcon status={connectionStatus} />
+                <span className="text-xs font-medium text-[#6B7280] capitalize">{connectionStatus}</span>
               </div>
             </div>
 
             {/* Center: Floating Pill Tab Switcher */}
             <div className="flex-1 flex justify-center max-w-2xl mx-4">
-              <div className="flex items-center gap-1 bg-white/90 backdrop-blur border border-black/5 rounded-full px-1 py-1">
+              <div className="flex items-center gap-1 bg-white border border-black/[0.06] rounded-full px-1 py-1">
                 {navItems.map((item) => (
                   <NavLink
                     key={item.path}
@@ -121,8 +121,8 @@ export default function Layout() {
                     exact={item.exact}
                     className={({ isActive }) => `flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all ${
                       isActive
-                        ? 'bg-white text-[#111111] shadow-sm'
-                        : 'text-[#6B7280] hover:text-[#111111] hover:bg-black/5'
+                        ? 'bg-[#0A0A0A] text-white shadow-sm'
+                        : 'text-[#6B7280] hover:text-[#111111] hover:bg-black/[0.03]'
                     }`}
                   >
                     <item.icon className="w-4 h-4" />
@@ -135,7 +135,7 @@ export default function Layout() {
             {/* Right: User Menu */}
             <div className="flex items-center gap-3">
               {/* Connection status on mobile */}
-              <div className="sm:hidden flex items-center gap-2 px-2 py-1 bg-white border border-black/5 rounded-full">
+              <div className="sm:hidden flex items-center gap-2 px-2 py-1.5 bg-white border border-black/[0.06] rounded-full">
                 <span className="w-2.5 h-2.5 rounded-full bg-gray-400" />
               </div>
 
@@ -153,7 +153,7 @@ export default function Layout() {
                 </div>
                 <button
                   onClick={handleLogout}
-                  className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-[#6B7280] hover:text-[#111111] hover:bg-black/5 rounded-full transition-all"
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#6B7280] hover:text-[#111111] hover:bg-black/[0.03] rounded-full transition-all"
                 >
                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>

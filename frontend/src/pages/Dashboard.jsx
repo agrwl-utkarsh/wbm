@@ -22,6 +22,7 @@ import {
   QrCode,
   ChevronRight,
   ArrowRight,
+  Monitor,
 } from 'lucide-react';
 
 const statusIcons = {
@@ -93,16 +94,30 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-[#F4F5F6]">
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Page Header */}
+        <div className="mb-8 flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight text-[#111111]">Workspace.</h1>
+            <p className="text-[#9CA3AF] mt-1 text-lg">Manage your broadcasts.</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-white border border-black/[0.06] rounded-full">
+              <StatusIcon status={connectionStatus} size={3} />
+              <span className="text-xs font-medium text-[#6B7280] capitalize">{connectionStatus}</span>
+            </div>
+          </div>
+        </div>
+
         {/* Connect WhatsApp Card - Dark Contrast Card */}
         <section className="mb-8">
-          <article className="bg-[#0D0D0D] text-white rounded-3xl p-8 sm:p-10 relative overflow-hidden">
+          <article className="bg-[#0D0D0D] text-white rounded-3xl p-7 sm:p-9 relative overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-br from-[#10B981]/10 to-[#65E334]/5" />
-            <div className="relative z-10 max-w-md mx-auto text-center">
-              <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center mx-auto mb-6">
-                <QrCode className="w-8 h-8" />
+            <div className="relative z-10 max-w-lg mx-auto text-center">
+              <div className="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center mx-auto mb-5">
+                <QrCode className="w-7 h-7" />
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-3">Connect to WhatsApp</h2>
-              <p className="text-white/70 text-lg mb-8 max-w-md mx-auto">
+              <p className="text-white/70 text-lg mb-7 max-w-md mx-auto">
                 Scan the QR code with WhatsApp on your phone to connect. Your session is saved locally — no cloud, no re-scanning needed.
               </p>
               {connectionStatus === 'connected' ? (
@@ -126,16 +141,24 @@ export default function Dashboard() {
         {/* Content Tabs */}
         <section>
           {activeTab === 'overview' && (
-            <div className="space-y-8">
-              {/* Quick Actions */}
-              <article className="bg-white rounded-3xl border border-black/5 p-6 sm:p-8">
-                <h3 className="text-lg font-semibold text-[#111111] mb-6">Quick Actions</h3>
+            <div className="space-y-6">
+              {/* Quick Actions Bento Grid */}
+              <article className="bg-white rounded-3xl border border-black/[0.06] p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <h3 className="text-lg font-semibold text-[#111111]">Quick Actions</h3>
+                    <p className="text-[#6B7280] text-sm mt-1">Jump to common tasks</p>
+                  </div>
+                  <div className="w-9 h-9 rounded-xl bg-[#F4F5F6] border border-black/[0.05] flex items-center justify-center">
+                    <BarChart2 className="w-5 h-5 text-[#10B981]" />
+                  </div>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <Link
                     to="/contacts"
-                    className="flex flex-col items-center justify-center gap-3 px-6 py-8 bg-white border border-black/5 rounded-2xl hover:border-[#10B981] hover:bg-[#F9FAFB] transition-all"
+                    className="group flex flex-col items-center justify-center gap-3 px-6 py-8 bg-white border border-black/[0.06] rounded-2xl hover:border-[#10B981] hover:bg-[#F9FAFB] transition-all"
                   >
-                    <div className="w-12 h-12 rounded-xl bg-[#10B981]/10 flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-xl bg-[#10B981]/10 flex items-center justify-center group-hover:bg-[#10B981]/20 transition-colors">
                       <Users className="w-6 h-6 text-[#10B981]" />
                     </div>
                     <span className="font-medium text-[#111111]">Manage Contacts</span>
@@ -143,19 +166,19 @@ export default function Dashboard() {
                   </Link>
                   <Link
                     to="/campaigns"
-                    className="flex flex-col items-center justify-center gap-3 px-6 py-8 bg-white border border-black/5 rounded-2xl hover:border-[#10B981] hover:bg-[#F9FAFB] transition-all"
+                    className="group flex flex-col items-center justify-center gap-3 px-6 py-8 bg-white border border-black/[0.06] rounded-2xl hover:border-[#10B981] hover:bg-[#F9FAFB] transition-all"
                   >
-                    <div className="w-12 h-12 rounded-xl bg-[#10B981]/10 flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-xl bg-[#10B981]/10 flex items-center justify-center group-hover:bg-[#10B981]/20 transition-colors">
                       <Send className="w-6 h-6 text-[#10B981]" />
                     </div>
                     <span className="font-medium text-[#111111]">Create Campaign</span>
-                    <p className="text-sm text-[#9CA3AF]">Compose & send broadcasts</p>
+                    <p className="text-sm text-[#9CA3AF]">Compose &amp; send broadcasts</p>
                   </Link>
                   <Link
                     to="/logs"
-                    className="flex flex-col items-center justify-center gap-3 px-6 py-8 bg-white border border-black/5 rounded-2xl hover:border-[#10B981] hover:bg-[#F9FAFB] transition-all"
+                    className="group flex flex-col items-center justify-center gap-3 px-6 py-8 bg-white border border-black/[0.06] rounded-2xl hover:border-[#10B981] hover:bg-[#F9FAFB] transition-all"
                   >
-                    <div className="w-12 h-12 rounded-xl bg-[#10B981]/10 flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-xl bg-[#10B981]/10 flex items-center justify-center group-hover:bg-[#10B981]/20 transition-colors">
                       <FileText className="w-6 h-6 text-[#10B981]" />
                     </div>
                     <span className="font-medium text-[#111111]">View Logs</span>
@@ -165,7 +188,7 @@ export default function Dashboard() {
               </article>
 
               {/* Empty State for Campaigns */}
-              <article className="bg-white rounded-3xl border border-black/5 p-6 sm:p-8">
+              <article className="bg-white rounded-3xl border border-black/[0.06] p-6 sm:p-8">
                 <div className="flex items-center justify-between mb-6">
                   <h3 className="text-lg font-semibold text-[#111111]">Recent Campaigns</h3>
                   <Link
@@ -177,7 +200,7 @@ export default function Dashboard() {
                   </Link>
                 </div>
                 <div className="text-center py-12">
-                  <div className="w-16 h-16 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-4">
+                  <div className="w-16 h-16 rounded-2xl bg-[#F4F5F6] flex items-center justify-center mx-auto mb-4">
                     <Send className="w-8 h-8 text-[#9CA3AF]" />
                   </div>
                   <p className="text-[#111111] font-medium mb-2">No campaigns yet</p>
@@ -196,8 +219,8 @@ export default function Dashboard() {
 
           {activeTab === 'campaigns' && (
             <Link to="/campaigns" className="block">
-              <article className="bg-white rounded-3xl border border-black/5 p-6 sm:p-8 text-center py-16">
-                <div className="w-16 h-16 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-4">
+              <article className="bg-white rounded-3xl border border-black/[0.06] p-6 sm:p-8 text-center py-16">
+                <div className="w-16 h-16 rounded-2xl bg-[#F4F5F6] flex items-center justify-center mx-auto mb-4">
                   <Send className="w-8 h-8 text-[#9CA3AF]" />
                 </div>
                 <p className="text-[#111111] font-medium mb-2">Campaigns</p>
@@ -212,8 +235,8 @@ export default function Dashboard() {
 
           {activeTab === 'contacts' && (
             <Link to="/contacts" className="block">
-              <article className="bg-white rounded-3xl border border-black/5 p-6 sm:p-8 text-center py-16">
-                <div className="w-16 h-16 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-4">
+              <article className="bg-white rounded-3xl border border-black/[0.06] p-6 sm:p-8 text-center py-16">
+                <div className="w-16 h-16 rounded-2xl bg-[#F4F5F6] flex items-center justify-center mx-auto mb-4">
                   <Users className="w-8 h-8 text-[#9CA3AF]" />
                 </div>
                 <p className="text-[#111111] font-medium mb-2">Contacts</p>
@@ -227,10 +250,10 @@ export default function Dashboard() {
           )}
 
           {activeTab === 'settings' && (
-            <article className="bg-white rounded-3xl border border-black/5 p-6 sm:p-8">
+            <article className="bg-white rounded-3xl border border-black/[0.06] p-6 sm:p-8">
               <h3 className="text-lg font-semibold text-[#111111] mb-6">Settings</h3>
               <div className="space-y-6">
-                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                <div className="flex items-center justify-between p-4 bg-[#F9FAFB] rounded-2xl">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-[#10B981]/10 flex items-center justify-center">
                       <Smartphone className="w-5 h-5 text-[#10B981]" />
@@ -248,7 +271,7 @@ export default function Dashboard() {
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
-                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                <div className="flex items-center justify-between p-4 bg-[#F9FAFB] rounded-2xl">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center">
                       <svg className="w-5 h-5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -279,10 +302,10 @@ export default function Dashboard() {
       {/* QR Modal */}
       {qrModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setQrModalOpen(false)}>
-          <article className="bg-white rounded-3xl border border-black/5 p-6 sm:p-8 max-w-md w-full relative" onClick={(e) => e.stopPropagation()}>
+          <article className="bg-white rounded-3xl border border-black/[0.06] p-6 sm:p-8 max-w-md w-full relative" onClick={(e) => e.stopPropagation()}>
             <button
               onClick={() => setQrModalOpen(false)}
-              className="absolute top-4 right-4 p-2 rounded-xl text-[#9CA3AF] hover:text-[#111111] hover:bg-gray-100 transition-colors"
+              className="absolute top-4 right-4 p-2 rounded-xl text-[#9CA3AF] hover:text-[#111111] hover:bg-black/[0.03] transition-colors"
               aria-label="Close QR modal"
             >
               <X className="w-5 h-5" />
@@ -293,9 +316,9 @@ export default function Dashboard() {
             </p>
             <div className="flex justify-center mb-6">
               {qrCode ? (
-                <img src={qrCode} alt="WhatsApp QR Code" className="w-64 h-64 rounded-xl border border-black/5" />
+                <img src={qrCode} alt="WhatsApp QR Code" className="w-64 h-64 rounded-xl border border-black/[0.06]" />
               ) : (
-                <div className="w-64 h-64 rounded-xl border border-black/5 flex items-center justify-center bg-gray-50">
+                <div className="w-64 h-64 rounded-xl border border-black/[0.06] flex items-center justify-center bg-[#F4F5F6]">
                   <Loader2 className="w-8 h-8 text-[#10B981] animate-spin" />
                 </div>
               )}
