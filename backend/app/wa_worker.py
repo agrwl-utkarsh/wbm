@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional, Dict, Any
 
-from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
+from playwright.async_api import async_playwright, TimeoutError as PlaywrightTimeoutError
 
 from app.config import get_settings
 from app.database import AsyncSessionLocal, Campaign, CampaignLog, CampaignLogStatus, WhatsAppSession
@@ -34,74 +34,88 @@ class WhatsAppContext:
     context: Any = None
     page: Any = None
     playwright: Any = None
+    browser: Any = None
     connected: bool = False
     _stop_qr: bool = False
 
-    def start(self) -> None:
+    async def start(self) -> None:
         session_dir = Path(settings.WA_SESSION_BASE_DIR) / str(self.user_id)
         session_dir.mkdir(parents=True, exist_ok=True)
 
-        self.playwright = sync_playwright().start()
-        self.context = self.playwright.chromium.launch_persistent_context(
-            user_data_dir=str(session_dir),
+        self.playwright = await async_playwright().start()
+        self.browser = await self.playwright.chromium.launch(
             headless=True,
-            args=['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
+            args=[
+                '--no-sandbox',
+                '--disable-setuid-sandbox',
+                '--disable-dev-shm-usage',
+                '--disable-gpu',
+            ],
         )
-        self.page = self.context.new_page()
+        self.context = await self.browser.new_context(
+            user_data_dir=str(session_dir),
+        )
+        self.page = await self.context.new_page()
 
-    def stop(self) -> None:
+    async def stop(self) -> None:
         self._stop_qr = True
         try:
             if self.context:
-                self.context.close()
+                await self.context.close()
+        except Exception:
+            pass
+        try:
+            if self.browser:
+                await self.browser.close()
         except Exception:
             pass
         try:
             if self.playwright:
-                self.playwright.stop()
+                await self.playwright.stop()
         except Exception:
             pass
         self.context = None
         self.page = None
+        self.browser = None
         self.playwright = None
         self.connected = False
 
-    def capture_qr(self) -> Optional[str]:
+    async def capture_qr(self) -> Optional[str]:
         if not self.page:
             return None
         try:
-            canvas = self.page.query_selector(settings.WA_SELECTOR_QR_CANVAS)
+            canvas = await self.page.query_selector(settings.WA_SELECTOR_QR_CANVAS)
             if canvas:
-                png_bytes = canvas.screenshot()
+                png_bytes = await canvas.screenshot()
                 return base64.b64encode(png_bytes).decode('utf-8')
         except Exception:
             pass
         return None
 
-    def wait_for_login(self, timeout: int = None) -> bool:
+    async def wait_for_login(self, timeout: int = None) -> bool:
         timeout = timeout or settings.WA_QR_TIMEOUT_SECONDS * 1000
         try:
-            self.page.wait_for_selector(settings.WA_SELECTOR_CHAT_PANE, timeout=timeout)
+            await self.page.wait_for_selector(settings.WA_SELECTOR_CHAT_PANE, timeout=timeout)
             self.connected = True
             return True
         except PlaywrightTimeoutError:
             return False
 
-    def send_message(self, phone: str, message: str) -> tuple[bool, Optional[str]]:
+    async def send_message(self, phone: str, message: str) -> tuple[bool, Optional[str]]:
         if not self.page or not self.connected:
             return False, 'Not connected to WhatsApp Web'
 
         try:
             encoded_msg = message.replace(' ', '%20').replace('\n', '%0A')
             url = f'https://web.whatsapp.com/send?phone={phone}&text={encoded_msg}'
-            self.page.goto(url, wait_until='domcontentloaded', timeout=settings.WA_CHAT_LOAD_TIMEOUT_SECONDS * 1000)
+            await self.page.goto(url, wait_until='domcontentloaded', timeout=settings.WA_CHAT_LOAD_TIMEOUT_SECONDS * 1000)
 
-            self.page.wait_for_selector(settings.WA_SELECTOR_MESSAGE_INPUT, timeout=settings.WA_CHAT_LOAD_TIMEOUT_SECONDS * 1000)
+            await self.page.wait_for_selector(settings.WA_SELECTOR_MESSAGE_INPUT, timeout=settings.WA_CHAT_LOAD_TIMEOUT_SECONDS * 1000)
 
-            time.sleep(random.uniform(settings.WA_PRE_SEND_DELAY_MIN, settings.WA_PRE_SEND_DELAY_MAX))
+            await asyncio.sleep(random.uniform(settings.WA_PRE_SEND_DELAY_MIN, settings.WA_PRE_SEND_DELAY_MAX))
 
-            self.page.keyboard.press('Enter')
-            time.sleep(settings.WA_SEND_CONFIRM_SECONDS)
+            await self.page.keyboard.press('Enter')
+            await asyncio.sleep(settings.WA_SEND_CONFIRM_SECONDS)
 
             return True, None
         except Exception as e:
@@ -114,7 +128,7 @@ async def get_or_create_context(user_id: int) -> WhatsAppContext:
         if ctx.connected:
             return ctx
         else:
-            ctx.stop()
+            await ctx.stop()
             del _active_contexts[user_id]
 
     sem = _get_semaphore()
@@ -124,7 +138,7 @@ async def get_or_create_context(user_id: int) -> WhatsAppContext:
     _active_contexts[user_id] = ctx
 
     try:
-        ctx.start()
+        await ctx.start()
     except Exception:
         sem.release()
         del _active_contexts[user_id]
@@ -136,7 +150,7 @@ async def get_or_create_context(user_id: int) -> WhatsAppContext:
 async def release_context(user_id: int) -> None:
     if user_id in _active_contexts:
         ctx = _active_contexts[user_id]
-        ctx.stop()
+        await ctx.stop()
         del _active_contexts[user_id]
         _get_semaphore().release()
 
@@ -158,7 +172,7 @@ async def stream_qr_code(user_id: int, websocket, max_frames: int = 60) -> bool:
         if ctx._stop_qr:
             break
 
-        qr_b64 = ctx.capture_qr()
+        qr_b64 = await ctx.capture_qr()
         if qr_b64:
             await websocket.send_json({'type': 'qr', 'data': qr_b64})
         else:
@@ -166,7 +180,7 @@ async def stream_qr_code(user_id: int, websocket, max_frames: int = 60) -> bool:
 
         await asyncio.sleep(2)
 
-        if ctx.connected or ctx.wait_for_login(timeout=1000):
+        if ctx.connected or await ctx.wait_for_login(timeout=1000):
             ctx.connected = True
             async with AsyncSessionLocal() as db:
                 from sqlalchemy import select, update
@@ -242,7 +256,7 @@ async def run_campaign(campaign_id: int, user_id: int, websocket=None) -> None:
         for k, v in extra.items():
             message = message.replace(f'{{{k}}}', str(v))
 
-        success, error = ctx.send_message(log.phone, message)
+        success, error = await ctx.send_message(log.phone, message)
 
         async with AsyncSessionLocal() as db:
             from sqlalchemy import select, update
