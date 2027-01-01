@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Smartphone, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Smartphone, Eye, EyeOff, Loader2, Mail, Lock, User, ArrowRight } from 'lucide-react';
 
 export default function Login() {
   const [isRegister, setIsRegister] = useState(false);
@@ -13,6 +13,7 @@ export default function Login() {
   });
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const { login, register } = useAuth();
   const navigate = useNavigate();
@@ -57,128 +58,222 @@ export default function Login() {
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
+  const inputClassName = 'w-full px-4 py-3 rounded-xl bg-[#F9FAFB] border border-black/10 text-[#111111] placeholder-[#9CA3AF] focus:outline-none focus:border-[#10B981] focus:ring-2 focus:ring-[#10B981]/20 transition-all duration-200';
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-bg-app px-4">
-      <div className="w-full max-w-md card p-8">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-xl bg-wa-green mx-auto mb-4">
-            <Smartphone className="w-8 h-8 text-white" />
+    <div className="min-h-screen bg-[#F4F5F6]">
+      {/* Subtle top bar with logo */}
+      <header className="border-b border-black/5 bg-white/80 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <Link to="/" className="flex items-center gap-2" aria-label="WBM Home">
+              <span className="w-8 h-8 rounded-xl bg-[#0A0A0A] flex items-center justify-center">
+                <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                  <path d="M12 18h.01"></path>
+                </svg>
+              </span>
+              <span className="font-bold text-xl tracking-tight">WBM</span>
+            </Link>
           </div>
-          <h1 className="text-2xl font-bold text-text-primary">
-            {isRegister ? 'Create Account' : 'Welcome Back'}
-          </h1>
-          <p className="text-text-secondary mt-1">
-            {isRegister ? 'Start sending personalized WhatsApp messages' : 'Sign in to your WBM Web account'}
-          </p>
         </div>
+      </header>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {isRegister && (
-            <div>
-              <label className="block text-sm font-medium text-text-primary mb-1">Full Name</label>
-              <input
-                type="text"
-                name="fullName"
-                value={form.fullName}
-                onChange={handleChange}
-                className="input-field"
-                placeholder="John Doe"
-                autoComplete="name"
-              />
-              {errors.fullName && <p className="mt-1 text-sm text-red">{errors.fullName}</p>}
+      <main className="flex-1 flex items-center justify-center py-12 sm:py-20 px-4">
+        <div className="w-full max-w-md">
+          <div className="bg-white rounded-3xl border border-black/5 p-8 sm:p-10">
+            <div className="text-center mb-10">
+              <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#0A0A0A] mx-auto mb-6">
+                <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                  <path d="M12 18h.01"></path>
+                </svg>
+              </div>
+              <h1 className="text-3xl font-bold tracking-tight text-[#111111]">
+                {isRegister ? 'Create your account' : 'Welcome back'}
+              </h1>
+              <p className="text-[#6B7280] mt-2 text-lg">
+                {isRegister ? 'Start sending personalized WhatsApp messages at scale' : 'Sign in to your WBM workspace'}
+              </p>
             </div>
-          )}
 
-          <div>
-            <label className="block text-sm font-medium text-text-primary mb-1">Email</label>
-            <input
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              className="input-field"
-              placeholder="you@example.com"
-              autoComplete="email"
-            />
-            {errors.email && <p className="mt-1 text-sm text-red">{errors.email}</p>}
-          </div>
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {isRegister && (
+                <div>
+                  <label className="block text-sm font-medium text-[#111111] mb-2">Full Name</label>
+                  <div className="relative">
+                    <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#9CA3AF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <input
+                      type="text"
+                      name="fullName"
+                      value={form.fullName}
+                      onChange={handleChange}
+                      className={`${inputClassName} pl-10`}
+                      placeholder="John Doe"
+                      autoComplete="name"
+                    />
+                    <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#9CA3AF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                  </div>
+                  {errors.fullName && <p className="mt-1.5 text-sm text-rose-600">{errors.fullName}</p>}
+                </div>
+              )}
 
-          <div>
-            <label className="block text-sm font-medium text-text-primary mb-1">Password</label>
-            <div className="relative">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                name="password"
-                value={form.password}
-                onChange={handleChange}
-                className="input-field pr-10"
-                placeholder="••••••••"
-                autoComplete={isRegister ? 'new-password' : 'current-password'}
-              />
+              <div>
+                <label className="block text-sm font-medium text-[#111111] mb-2">Email</label>
+                <div className="relative">
+                  <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#9CA3AF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                  </svg>
+                  <input
+                    type="email"
+                    name="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    className={`${inputClassName} pl-10`}
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                  />
+                </div>
+                {errors.email && <p className="mt-1.5 text-sm text-rose-600">{errors.email}</p>}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-[#111111] mb-2">Password</label>
+                <div className="relative">
+                  <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#9CA3AF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    name="password"
+                    value={form.password}
+                    onChange={handleChange}
+                    className={`${inputClassName} pl-10 pr-12`}
+                    placeholder="••••••••"
+                    autoComplete={isRegister ? 'new-password' : 'current-password'}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#111111] transition-colors"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? (
+                      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                        <path d="M1 1l22 22"></path>
+                      </svg>
+                    ) : (
+                      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                      </svg>
+                    )}
+                  </button>
+                </div>
+                {errors.password && <p className="mt-1.5 text-sm text-rose-600">{errors.password}</p>}
+              </div>
+
+              {isRegister && (
+                <div>
+                  <label className="block text-sm font-medium text-[#111111] mb-2">Confirm Password</label>
+                  <div className="relative">
+                    <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#9CA3AF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <input
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      name="confirmPassword"
+                      value={form.confirmPassword}
+                      onChange={handleChange}
+                      className={`${inputClassName} pl-10 pr-12`}
+                      placeholder="••••••••"
+                      autoComplete="new-password"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#111111] transition-colors"
+                      aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                    >
+                      {showConfirmPassword ? (
+                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                          <path d="M1 1l22 22"></path>
+                        </svg>
+                      ) : (
+                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                          <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                      )}
+                    </button>
+                  </div>
+                  {errors.confirmPassword && <p className="mt-1.5 text-sm text-rose-600">{errors.confirmPassword}</p>}
+                </div>
+              )}
+
+              {errors.submit && (
+                <div className="p-4 rounded-xl bg-rose-50 border border-rose-100 text-rose-700 text-sm text-center">
+                  {errors.submit}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3.5 bg-[#0A0A0A] hover:bg-[#1F1F1F] text-white font-semibold rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                {loading ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <svg className="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <circle cx="12" cy="12" r="10" strokeOpacity="0.25"></circle>
+                      <path d="M12 2a10 10 0 0 1 10 10" strokeOpacity="1"></path>
+                    </svg>
+                    Please wait...
+                  </span>
+                ) : (
+                  <span className="flex items-center justify-center gap-2">
+                    {isRegister ? 'Create Account' : 'Sign In'}
+                    <ArrowRight className="w-4 h-4" />
+                  </span>
+                )}
+              </button>
+            </form>
+
+            <p className="mt-8 text-center text-[#6B7280] text-sm">
+              {isRegister ? 'Already have an account?' : "Don't have an account?"}{' '}
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary"
+                onClick={() => {
+                  setIsRegister(!isRegister);
+                  setErrors({});
+                  setForm({ email: '', password: '', fullName: '', confirmPassword: '' });
+                }}
+                className="font-medium text-[#10B981] hover:text-[#059669] transition-colors"
               >
-                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                {isRegister ? 'Sign In' : 'Create Account'}
               </button>
-            </div>
-            {errors.password && <p className="mt-1 text-sm text-red">{errors.password}</p>}
+            </p>
           </div>
 
-          {isRegister && (
-            <div>
-              <label className="block text-sm font-medium text-text-primary mb-1">Confirm Password</label>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                name="confirmPassword"
-                value={form.confirmPassword}
-                onChange={handleChange}
-                className="input-field"
-                placeholder="••••••••"
-                autoComplete="new-password"
-              />
-              {errors.confirmPassword && <p className="mt-1 text-sm text-red">{errors.confirmPassword}</p>}
-            </div>
-          )}
-
-          {errors.submit && (
-            <div className="p-3 rounded-lg bg-red/10 text-red text-sm text-center">
-              {errors.submit}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="btn-primary w-full py-3"
-          >
-            {loading ? (
-              <span className="flex items-center justify-center gap-2">
-                <Loader2 className="w-5 h-5 animate-spin" />
-                Please wait...
-              </span>
-            ) : (
-              isRegister ? 'Create Account' : 'Sign In'
-            )}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-text-secondary text-sm">
-          {isRegister ? 'Already have an account?' : "Don't have an account?"}{' '}
-          <button
-            type="button"
-            onClick={() => {
-              setIsRegister(!isRegister);
-              setErrors({});
-              setForm({ email: '', password: '', fullName: '', confirmPassword: '' });
-            }}
-            className="text-wa-green font-medium hover:underline"
-          >
-            {isRegister ? 'Sign In' : 'Create Account'}
-          </button>
-        </p>
-      </div>
+          <p className="mt-8 text-center text-xs text-[#9CA3AF]">
+            By continuing, you agree to our{' '}
+            <a href="#" className="underline hover:text-[#111111]">Terms of Service</a>{' '}
+            and{' '}
+            <a href="#" className="underline hover:text-[#111111]">Privacy Policy</a>
+          </p>
+        </div>
+      </main>
     </div>
   );
 }

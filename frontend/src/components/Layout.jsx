@@ -1,5 +1,6 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useState, useEffect, useRef } from 'react';
 import {
   LayoutDashboard,
   Users,
@@ -9,111 +10,167 @@ import {
   Menu,
   X,
   Smartphone,
+  Wifi,
+  WifiOff,
+  Loader2,
+  Monitor,
+  ChevronRight,
 } from 'lucide-react';
-import { useState } from 'react';
+import { api, createWS } from '../lib/api';
 
 const navItems = [
-  { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { path: '/contacts', label: 'Contacts', icon: Users },
+  { path: '/dashboard', label: 'Overview', icon: LayoutDashboard, exact: true },
   { path: '/campaigns', label: 'Campaigns', icon: Send },
+  { path: '/contacts', label: 'Contacts', icon: Users },
   { path: '/logs', label: 'Logs', icon: FileText },
 ];
+
+const statusIcons = {
+  connected: { icon: Wifi, className: 'w-2.5 h-2.5 rounded-full bg-[#10B981]' },
+  disconnected: { icon: WifiOff, className: 'w-2.5 h-2.5 rounded-full bg-gray-400' },
+  connecting: { icon: Loader2, className: 'w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse' },
+};
+
+function StatusIcon({ status }) {
+  const config = statusIcons[status] || statusIcons.disconnected;
+  const Icon = config.icon;
+  return <Icon className={config.className} />;
+}
 
 export default function Layout() {
   const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [connectionStatus, setConnectionStatus] = useState('disconnected');
+  const wsRef = useRef(null);
+  const location = useLocation();
+
+  const isDashboard = location.pathname === '/dashboard' || location.pathname.startsWith('/dashboard/');
+
+  const connectWhatsApp = () => {
+    if (wsRef.current) wsRef.current.close();
+    wsRef.current = createWS('/whatsapp/qr');
+
+    wsRef.current.onmessage = (event) => {
+      const msg = JSON.parse(event.data);
+      if (msg.type === 'qr') {
+        // QR modal would be handled by Dashboard or a context
+        // For now, just update status
+      } else if (msg.type === 'connected') {
+        setConnectionStatus('connected');
+      } else if (msg.type === 'error') {
+        setConnectionStatus('disconnected');
+      }
+    };
+
+    wsRef.current.onclose = () => {
+      if (connectionStatus !== 'connected') {
+        setConnectionStatus('disconnected');
+      }
+    };
+  };
+
+  useEffect(() => {
+    // Only attempt connection on dashboard
+    if (isDashboard) {
+      connectWhatsApp();
+    }
+    return () => {
+      if (wsRef.current) wsRef.current.close();
+    };
+  }, [isDashboard]);
+
+  const handleLogout = () => {
+    logout();
+  };
+
+  // Determine active tab
+  const activeTab = navItems.find(item => location.pathname === item.path || location.pathname.startsWith(item.path + '/'))?.path || '/dashboard';
 
   return (
-    <div className="min-h-screen bg-bg-app flex">
-      <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-card border-r border-border transform transition-transform duration-300 lg:relative lg:translate-x-0 ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-      >
-        <div className="flex flex-col h-full">
-          <div className="p-4 border-b border-border flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-wa-green flex items-center justify-center">
-                <Smartphone className="w-5 h-5 text-white" />
-              </div>
-              <span className="font-bold text-lg text-text-primary">WBM Web</span>
-            </div>
-            <button
-              className="lg:hidden p-2 rounded-lg hover:bg-bg-hover text-text-secondary"
-              onClick={() => setSidebarOpen(false)}
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-wa-green-light text-wa-green'
-                      : 'text-text-secondary hover:bg-bg-hover hover:text-text-primary'
-                  }`
-                }
-                onClick={() => setSidebarOpen(false)}
-              >
-                <item.icon className="w-5 h-5" />
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
-
-          <div className="p-4 border-t border-border">
-            <div className="flex items-center gap-3 px-3 py-2 text-sm text-text-secondary">
-              <div className="w-8 h-8 rounded-full bg-wa-green-light flex items-center justify-center">
-                <span className="text-wa-green font-medium">
-                  {user?.full_name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'U'}
+    <div className="min-h-screen bg-[#F4F5F6]">
+      {/* Top Navigation Bar */}
+      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-sm border-b border-black/5">
+        <nav className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
+          <div className="flex items-center justify-between h-16">
+            {/* Left: Logo + Connection Status */}
+            <div className="flex items-center gap-4">
+              <Link to="/" className="flex items-center gap-2" aria-label="WBM Home">
+                <span className="w-8 h-8 rounded-xl bg-[#0A0A0A] flex items-center justify-center">
+                  <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                    <path d="M12 18h.01"></path>
+                  </svg>
                 </span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-medium text-text-primary truncate">{user?.full_name || user?.email}</p>
-                <p className="text-xs text-text-muted truncate">{user?.email}</p>
+                <span className="font-bold text-xl tracking-tight">WBM</span>
+              </Link>
+
+              {/* Connection Status Pill */}
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-white border border-black/5 rounded-full">
+                <StatusIcon status="disconnected" />
+                <span className="text-xs font-medium text-[#6B7280] capitalize">Disconnected</span>
               </div>
             </div>
-            <button
-              onClick={logout}
-              className="w-full mt-3 flex items-center gap-3 px-3 py-2 text-sm font-medium text-text-secondary hover:text-red hover:bg-red/5 rounded-lg transition-colors"
-            >
-              <LogOut className="w-5 h-5" />
-              Logout
-            </button>
+
+            {/* Center: Floating Pill Tab Switcher */}
+            <div className="flex-1 flex justify-center max-w-2xl mx-4">
+              <div className="flex items-center gap-1 bg-white/90 backdrop-blur border border-black/5 rounded-full px-1 py-1">
+                {navItems.map((item) => (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    exact={item.exact}
+                    className={({ isActive }) => `flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                      isActive
+                        ? 'bg-white text-[#111111] shadow-sm'
+                        : 'text-[#6B7280] hover:text-[#111111] hover:bg-black/5'
+                    }`}
+                  >
+                    <item.icon className="w-4 h-4" />
+                    <span className="hidden sm:inline">{item.label}</span>
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+
+            {/* Right: User Menu */}
+            <div className="flex items-center gap-3">
+              {/* Connection status on mobile */}
+              <div className="sm:hidden flex items-center gap-2 px-2 py-1 bg-white border border-black/5 rounded-full">
+                <span className="w-2.5 h-2.5 rounded-full bg-gray-400" />
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-[#10B981]/10 flex items-center justify-center">
+                  <span className="text-[#10B981] font-medium text-sm">
+                    {user?.full_name?.[0]?.toUpperCase() || user?.email?.[0]?.toUpperCase() || 'U'}
+                  </span>
+                </div>
+                <div className="hidden md:block text-right">
+                  <p className="text-sm font-medium text-[#111111] truncate max-w-[160px]">
+                    {user?.full_name || user?.email}
+                  </p>
+                  <p className="text-xs text-[#9CA3AF] truncate max-w-[160px]">{user?.email}</p>
+                </div>
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-[#6B7280] hover:text-[#111111] hover:bg-black/5 rounded-full transition-all"
+                >
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                  </svg>
+                  <span className="hidden sm:inline">Logout</span>
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
-      </aside>
+        </nav>
+      </header>
 
-      <div className="flex-1 flex flex-col lg:ml-64">
-        <header className="sticky top-0 z-40 bg-card border-b border-border lg:hidden">
-          <div className="flex items-center justify-between p-4">
-            <button
-              onClick={() => setSidebarOpen(true)}
-              className="p-2 rounded-lg hover:bg-bg-hover text-text-secondary"
-            >
-              <Menu className="w-6 h-6" />
-            </button>
-            <span className="font-bold text-lg text-text-primary">WBM Web</span>
-            <div className="w-10" />
-          </div>
-        </header>
-
-        <main className="flex-1 p-4 lg:p-6 overflow-auto">
-          <Outlet />
-        </main>
-      </div>
-
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Outlet />
+      </main>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { Link, useNavigate } from 'react-router-dom';
 import { api, createWS } from '../lib/api';
 import {
   Smartphone,
@@ -14,22 +15,37 @@ import {
   Send,
   FileText,
   X,
+  Menu,
+  LogOut,
+  BarChart2,
+  Settings,
+  QrCode,
+  ChevronRight,
 } from 'lucide-react';
 
 const statusIcons = {
-  connected: { icon: Wifi, className: 'text-wa-green' },
-  disconnected: { icon: WifiOff, className: 'text-text-muted' },
-  connecting: { icon: Loader2, className: 'text-wa-green animate-spin' },
+  connected: { icon: Wifi, className: 'w-2.5 h-2.5 rounded-full bg-[#10B981]' },
+  disconnected: { icon: WifiOff, className: 'w-2.5 h-2.5 rounded-full bg-gray-400' },
+  connecting: { icon: Loader2, className: 'w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse' },
 };
 
 function StatusIcon({ status, size = 5 }) {
   const config = statusIcons[status] || statusIcons.disconnected;
   const Icon = config.icon;
-  return <Icon className={`w-${size} h-${size} ${config.className}`} />;
+  return <Icon className={`${config.className} w-${size} h-${size}`} />;
 }
 
+const tabs = [
+  { id: 'overview', label: 'Overview', icon: BarChart2, exact: true },
+  { id: 'campaigns', label: 'Campaigns', icon: Send },
+  { id: 'contacts', label: 'Contacts', icon: Users },
+  { id: 'settings', label: 'Settings', icon: Settings },
+];
+
 export default function Dashboard() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState('overview');
   const [qrModalOpen, setQrModalOpen] = useState(false);
   const [qrCode, setQrCode] = useState(null);
   const [connectionStatus, setConnectionStatus] = useState('disconnected');
@@ -68,116 +84,222 @@ export default function Dashboard() {
     };
   }, []);
 
-  const stats = [
-    { label: 'Total Campaigns', value: '—', icon: Smartphone, color: 'text-blue-600', bg: 'bg-blue-100' },
-    { label: 'Messages Sent', value: '—', icon: CheckCircle2, color: 'text-wa-green', bg: 'bg-wa-green-light' },
-    { label: 'Failed', value: '—', icon: XCircle, color: 'text-red', bg: 'bg-red/10' },
-    { label: 'Pending', value: '—', icon: Clock, color: 'text-yellow-600', bg: 'bg-yellow-100' },
-  ];
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-text-primary">Dashboard</h1>
-          <p className="text-text-secondary">Overview of your WhatsApp campaigns</p>
-        </div>
-        <button onClick={connectWhatsApp} className="btn-primary flex items-center gap-2">
-          <Smartphone className="w-5 h-5" />
-          Connect WhatsApp
-        </button>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat, i) => (
-          <div key={i} className="stat-card">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-text-secondary">{stat.label}</p>
-                <p className="text-2xl font-bold text-text-primary mt-1">{stat.value}</p>
+    <div className="min-h-screen bg-[#F4F5F6]">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Connect WhatsApp Card - Dark Contrast Card */}
+        <section className="mb-8">
+          <article className="bg-[#0D0D0D] text-white rounded-3xl p-8 sm:p-10 relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-[#10B981]/10 to-[#65E334]/5" />
+            <div className="relative z-10 max-w-md mx-auto text-center">
+              <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center mx-auto mb-6">
+                <QrCode className="w-8 h-8" />
               </div>
-              <div className={`p-3 rounded-xl ${stat.bg}`}>
-                <stat.icon className={`w-6 h-6 ${stat.color}`} />
-              </div>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-3">Connect to WhatsApp</h2>
+              <p className="text-white/70 text-lg mb-8 max-w-md mx-auto">
+                Scan the QR code with WhatsApp on your phone to connect. Your session is saved locally — no cloud, no re-scanning needed.
+              </p>
+              {connectionStatus === 'connected' ? (
+                <div className="inline-flex items-center gap-3 px-6 py-3 bg-white/10 rounded-full">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
+                  <span className="font-medium">WhatsApp Connected</span>
+                </div>
+              ) : (
+                <button
+                  onClick={connectWhatsApp}
+                  className="inline-flex items-center gap-2 px-8 py-3.5 bg-white text-[#0D0D0D] font-semibold rounded-full hover:bg-white/90 transition-all"
+                >
+                  <Smartphone className="w-5 h-5" />
+                  Connect WhatsApp
+                </button>
+              )}
             </div>
-          </div>
-        ))}
-      </div>
+          </article>
+        </section>
 
-      <div className="card">
-        <div className="p-6 border-b border-border">
-          <h2 className="text-lg font-semibold text-text-primary">Quick Actions</h2>
-        </div>
-        <div className="p-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <a href="/contacts" className="btn-secondary flex items-center justify-center gap-2 h-full py-4">
-            <Users className="w-5 h-5" />
-            Manage Contacts
-          </a>
-          <a href="/campaigns" className="btn-secondary flex items-center justify-center gap-2 h-full py-4">
-            <Send className="w-5 h-5" />
-            Create Campaign
-          </a>
-          <a href="/logs" className="btn-secondary flex items-center justify-center gap-2 h-full py-4">
-            <FileText className="w-5 h-5" />
-            View Logs
-          </a>
-        </div>
-      </div>
+        {/* Content Tabs */}
+        <section>
+          {activeTab === 'overview' && (
+            <div className="space-y-8">
+              {/* Quick Actions */}
+              <article className="bg-white rounded-3xl border border-black/5 p-6 sm:p-8">
+                <h3 className="text-lg font-semibold text-[#111111] mb-6">Quick Actions</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <Link
+                    to="/contacts"
+                    className="flex flex-col items-center justify-center gap-3 px-6 py-8 bg-white border border-black/5 rounded-2xl hover:border-[#10B981] hover:bg-[#F9FAFB] transition-all"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-[#10B981]/10 flex items-center justify-center">
+                      <Users className="w-6 h-6 text-[#10B981]" />
+                    </div>
+                    <span className="font-medium text-[#111111]">Manage Contacts</span>
+                    <p className="text-sm text-[#9CA3AF]">Import CSV, manage lists</p>
+                  </Link>
+                  <Link
+                    to="/campaigns"
+                    className="flex flex-col items-center justify-center gap-3 px-6 py-8 bg-white border border-black/5 rounded-2xl hover:border-[#10B981] hover:bg-[#F9FAFB] transition-all"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-[#10B981]/10 flex items-center justify-center">
+                      <Send className="w-6 h-6 text-[#10B981]" />
+                    </div>
+                    <span className="font-medium text-[#111111]">Create Campaign</span>
+                    <p className="text-sm text-[#9CA3AF]">Compose & send broadcasts</p>
+                  </Link>
+                  <Link
+                    to="/logs"
+                    className="flex flex-col items-center justify-center gap-3 px-6 py-8 bg-white border border-black/5 rounded-2xl hover:border-[#10B981] hover:bg-[#F9FAFB] transition-all"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-[#10B981]/10 flex items-center justify-center">
+                      <FileText className="w-6 h-6 text-[#10B981]" />
+                    </div>
+                    <span className="font-medium text-[#111111]">View Logs</span>
+                    <p className="text-sm text-[#9CA3AF]">Track delivery status</p>
+                  </Link>
+                </div>
+              </article>
 
-      <div className="card">
-        <div className="p-6 border-b border-border flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-text-primary">WhatsApp Connection</h2>
-          <div className="flex items-center gap-2">
-            <StatusIcon status={connectionStatus} size={5} />
-            <span className="text-sm font-medium capitalize text-text-secondary">
-              {connectionStatus}
-            </span>
-          </div>
-        </div>
-        <div className="p-6 text-center">
-          {connectionStatus === 'connected' ? (
-            <div className="text-wa-green">
-              <CheckCircle2 className="w-12 h-12 mx-auto mb-3" />
-              <p className="font-medium">WhatsApp Connected</p>
-              <p className="text-sm text-text-secondary mt-1">Ready to send campaigns</p>
-            </div>
-          ) : (
-            <div>
-              <Smartphone className="w-12 h-12 mx-auto mb-3 text-text-muted" />
-              <p className="font-medium text-text-primary">Not Connected</p>
-              <p className="text-sm text-text-secondary mt-1">Click "Connect WhatsApp" to scan QR code</p>
-              <button onClick={connectWhatsApp} className="btn-primary mt-4 w-full sm:w-auto">
-                <Smartphone className="w-5 h-5" />
-                Connect Now
-              </button>
+              {/* Empty State for Campaigns */}
+              <article className="bg-white rounded-3xl border border-black/5 p-6 sm:p-8">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-lg font-semibold text-[#111111]">Recent Campaigns</h3>
+                  <Link
+                    to="/campaigns"
+                    className="text-sm font-medium text-[#10B981] hover:text-[#059669] flex items-center gap-1"
+                  >
+                    View all
+                    <ChevronRight className="w-4 h-4" />
+                  </Link>
+                </div>
+                <div className="text-center py-12">
+                  <div className="w-16 h-16 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-4">
+                    <Send className="w-8 h-8 text-[#9CA3AF]" />
+                  </div>
+                  <p className="text-[#111111] font-medium mb-2">No campaigns yet</p>
+                  <p className="text-[#9CA3AF] text-sm mb-6">Create your first WhatsApp broadcast campaign</p>
+                  <Link
+                    to="/campaigns"
+                    className="inline-flex items-center gap-2 px-6 py-3 bg-[#0A0A0A] text-white font-semibold rounded-full hover:bg-[#1F1F1F] transition-all"
+                  >
+                    Create Campaign
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </article>
             </div>
           )}
-        </div>
-      </div>
 
+          {activeTab === 'campaigns' && (
+            <Link to="/campaigns" className="block">
+              <article className="bg-white rounded-3xl border border-black/5 p-6 sm:p-8 text-center py-16">
+                <div className="w-16 h-16 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-4">
+                  <Send className="w-8 h-8 text-[#9CA3AF]" />
+                </div>
+                <p className="text-[#111111] font-medium mb-2">Campaigns</p>
+                <p className="text-[#9CA3AF] text-sm mb-6">Create and manage WhatsApp broadcast campaigns</p>
+                <span className="inline-flex items-center gap-1 text-sm font-medium text-[#10B981] hover:text-[#059669]">
+                  Open Campaigns
+                  <ChevronRight className="w-4 h-4" />
+                </span>
+              </article>
+            </Link>
+          )}
+
+          {activeTab === 'contacts' && (
+            <Link to="/contacts" className="block">
+              <article className="bg-white rounded-3xl border border-black/5 p-6 sm:p-8 text-center py-16">
+                <div className="w-16 h-16 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-4">
+                  <Users className="w-8 h-8 text-[#9CA3AF]" />
+                </div>
+                <p className="text-[#111111] font-medium mb-2">Contacts</p>
+                <p className="text-[#9CA3AF] text-sm mb-6">Manage your contact lists and imports</p>
+                <span className="inline-flex items-center gap-1 text-sm font-medium text-[#10B981] hover:text-[#059669]">
+                  Open Contacts
+                  <ChevronRight className="w-4 h-4" />
+                </span>
+              </article>
+            </Link>
+          )}
+
+          {activeTab === 'settings' && (
+            <article className="bg-white rounded-3xl border border-black/5 p-6 sm:p-8">
+              <h3 className="text-lg font-semibold text-[#111111] mb-6">Settings</h3>
+              <div className="space-y-6">
+                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#10B981]/10 flex items-center justify-center">
+                      <Smartphone className="w-5 h-5 text-[#10B981]" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-[#111111]">WhatsApp Connection</p>
+                      <p className="text-sm text-[#9CA3AF]">Manage your WhatsApp Web session</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={connectWhatsApp}
+                    className="px-4 py-2 text-sm font-medium text-[#10B981] hover:text-[#059669] flex items-center gap-1"
+                  >
+                    {connectionStatus === 'connected' ? 'Reconnect' : 'Connect'}
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center">
+                      <svg className="w-5 h-5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                      </svg>
+                    </div>
+                    <div>
+                      <p className="font-medium text-[#111111]">Account</p>
+                      <p className="text-sm text-[#9CA3AF]">Sign out of your account</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={handleLogout}
+                    className="px-4 py-2 text-sm font-medium text-rose-600 hover:text-rose-700 flex items-center gap-1"
+                  >
+                    Logout
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </article>
+          )}
+        </section>
+      </main>
+
+      {/* QR Modal */}
       {qrModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setQrModalOpen(false)}>
-          <div className="card w-full max-w-md p-6 relative" onClick={(e) => e.stopPropagation()}>
+          <article className="bg-white rounded-3xl border border-black/5 p-6 sm:p-8 max-w-md w-full relative" onClick={(e) => e.stopPropagation()}>
             <button
               onClick={() => setQrModalOpen(false)}
-              className="absolute top-4 right-4 p-1 rounded-lg hover:bg-gray-100 text-text-secondary"
+              className="absolute top-4 right-4 p-2 rounded-xl text-[#9CA3AF] hover:text-[#111111] hover:bg-gray-100 transition-colors"
+              aria-label="Close QR modal"
             >
               <X className="w-5 h-5" />
             </button>
-            <h2 className="text-lg font-semibold text-text-primary mb-4 text-center">Scan QR Code</h2>
-            <p className="text-sm text-text-secondary text-center mb-6">
+            <h2 className="text-lg font-semibold text-[#111111] mb-4 text-center">Scan QR Code</h2>
+            <p className="text-sm text-[#6B7280] text-center mb-6">
               Open WhatsApp on your phone &gt; Settings &gt; Linked Devices &gt; Link a Device
             </p>
             <div className="flex justify-center mb-6">
               {qrCode ? (
-                <img src={qrCode} alt="WhatsApp QR Code" className="w-64 h-64 rounded-lg border border-border" />
+                <img src={qrCode} alt="WhatsApp QR Code" className="w-64 h-64 rounded-xl border border-black/5" />
               ) : (
-                <div className="w-64 h-64 rounded-lg border border-border flex items-center justify-center bg-gray-50">
-                  <Loader2 className="w-8 h-8 text-wa-green animate-spin" />
+                <div className="w-64 h-64 rounded-xl border border-black/5 flex items-center justify-center bg-gray-50">
+                  <Loader2 className="w-8 h-8 text-[#10B981] animate-spin" />
                 </div>
               )}
             </div>
-            <div className="text-center text-sm text-text-secondary">
+            <div className="text-center text-sm text-[#6B7280]">
               <div className="flex items-center justify-center gap-2 mb-2">
                 <StatusIcon status={connectionStatus} size={4} />
                 <span className="capitalize">{connectionStatus}</span>
@@ -186,7 +308,7 @@ export default function Dashboard() {
                 <p>Waiting for QR scan... (times out in 2 minutes)</p>
               )}
             </div>
-          </div>
+          </article>
         </div>
       )}
     </div>
