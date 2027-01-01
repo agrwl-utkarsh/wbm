@@ -34,7 +34,6 @@ class WhatsAppContext:
     context: Any = None
     page: Any = None
     playwright: Any = None
-    browser: Any = None
     connected: bool = False
     _stop_qr: bool = False
 
@@ -43,7 +42,8 @@ class WhatsAppContext:
         session_dir.mkdir(parents=True, exist_ok=True)
 
         self.playwright = await async_playwright().start()
-        self.browser = await self.playwright.chromium.launch(
+        self.context = await self.playwright.chromium.launch_persistent_context(
+            user_data_dir=str(session_dir),
             headless=True,
             args=[
                 '--no-sandbox',
@@ -51,9 +51,6 @@ class WhatsAppContext:
                 '--disable-dev-shm-usage',
                 '--disable-gpu',
             ],
-        )
-        self.context = await self.browser.new_context(
-            user_data_dir=str(session_dir),
         )
         self.page = await self.context.new_page()
 
@@ -65,18 +62,12 @@ class WhatsAppContext:
         except Exception:
             pass
         try:
-            if self.browser:
-                await self.browser.close()
-        except Exception:
-            pass
-        try:
             if self.playwright:
                 await self.playwright.stop()
         except Exception:
             pass
         self.context = None
         self.page = None
-        self.browser = None
         self.playwright = None
         self.connected = False
 
