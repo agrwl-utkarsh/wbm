@@ -21,6 +21,7 @@ import {
   Settings,
   QrCode,
   ChevronRight,
+  ArrowRight,
 } from 'lucide-react';
 
 const statusIcons = {
