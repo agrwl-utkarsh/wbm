@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, createWS } from '../lib/api';
@@ -52,37 +52,61 @@ export default function Dashboard() {
   const [qrCode, setQrCode] = useState(null);
   const [connectionStatus, setConnectionStatus] = useState('disconnected');
   const wsRef = useRef(null);
+  const isMountedRef = useRef(true);
+  const connectingRef = useRef(false);
 
-  const connectWhatsApp = () => {
+  const connectWhatsApp = useCallback(() => {
+    // Prevent multiple simultaneous connections
+    if (connectingRef.current) return;
+    connectingRef.current = true;
+
+    if (!isMountedRef.current) return;
+
     setQrModalOpen(true);
     setQrCode(null);
     setConnectionStatus('connecting');
 
-    if (wsRef.current) wsRef.current.close();
+    if (wsRef.current) {
+      wsRef.current.close();
+    }
     wsRef.current = createWS('/whatsapp/qr');
 
     wsRef.current.onmessage = (event) => {
+      if (!isMountedRef.current) return;
       const msg = JSON.parse(event.data);
       if (msg.type === 'qr' && msg.data) {
         setQrCode(`data:image/png;base64,${msg.data}`);
       } else if (msg.type === 'connected') {
         setConnectionStatus('connected');
-        setTimeout(() => setQrModalOpen(false), 2000);
+        setTimeout(() => {
+          if (isMountedRef.current) {
+            setQrModalOpen(false);
+          }
+        }, 2000);
       } else if (msg.type === 'error') {
         setConnectionStatus('disconnected');
+        connectingRef.current = false;
+      } else if (msg.type === 'status') {
+        // Status updates from backend
       }
     };
 
     wsRef.current.onclose = () => {
-      if (connectionStatus !== 'connected') {
+      if (isMountedRef.current && connectionStatus !== 'connected') {
         setConnectionStatus('disconnected');
       }
+      connectingRef.current = false;
     };
-  };
+  }, []);
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
-      if (wsRef.current) wsRef.current.close();
+      isMountedRef.current = false;
+      if (wsRef.current) {
+        wsRef.current.close();
+        wsRef.current = null;
+      }
     };
   }, []);
 
@@ -128,7 +152,8 @@ export default function Dashboard() {
               ) : (
                 <button
                   onClick={connectWhatsApp}
-                  className="inline-flex items-center gap-2 px-8 py-3.5 bg-white text-[#0D0D0D] font-semibold rounded-full hover:bg-white/90 transition-all"
+                  disabled={connectingRef.current}
+                  className="inline-flex items-center gap-2 px-8 py-3.5 bg-white text-[#0D0D0D] font-semibold rounded-full hover:bg-white/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Smartphone className="w-5 h-5" />
                   Connect WhatsApp
@@ -265,7 +290,8 @@ export default function Dashboard() {
                   </div>
                   <button
                     onClick={connectWhatsApp}
-                    className="px-4 py-2 text-sm font-medium text-[#10B981] hover:text-[#059669] flex items-center gap-1"
+                    disabled={connectingRef.current}
+                    className="px-4 py-2 text-sm font-medium text-[#10B981] hover:text-[#059669] flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {connectionStatus === 'connected' ? 'Reconnect' : 'Connect'}
                     <ChevronRight className="w-4 h-4" />
